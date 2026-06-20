@@ -5,7 +5,6 @@ dotenv.config();
 const required = ['MONGO_URI', 'JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length && process.env.NODE_ENV !== 'test') {
-  // eslint-disable-next-line no-console
   console.warn(`[env] Missing recommended variables: ${missing.join(', ')}`);
 }
 

@@ -7,6 +7,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-toastify/dist/ReactToastify.css';
 import './styles.css';
 import App from './App.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,8 +19,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
-        <ToastContainer position="top-right" autoClose={3000} newestOnTop />
+        <AuthProvider>
+          <App />
+          <ToastContainer position="top-right" autoClose={3000} newestOnTop />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </React.StrictMode>

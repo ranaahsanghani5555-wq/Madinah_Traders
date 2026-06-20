@@ -1,24 +1,75 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import AdminLayout from './layouts/AdminLayout.jsx';
+import UserLayout from './layouts/UserLayout.jsx';
+import Login from './pages/Login.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import UserDashboard from './pages/user/UserDashboard.jsx';
+import Placeholder from './pages/Placeholder.jsx';
 
-// Phase 0 placeholder. Real routing/guards/layouts arrive in Phase 1.
-function LoginPlaceholder() {
-  return (
-    <div className="mt-auth-wrap">
-      <div className="card shadow-lg p-4" style={{ width: 380 }}>
-        <h4 className="mt-brand text-center mb-1">Madina Munawara Traders</h4>
-        <p className="text-muted text-center small mb-3">Business Management System</p>
-        <div className="alert alert-info py-2 small mb-0">
-          Phase 0 scaffold is live. Authentication UI arrives in Phase 1.
-        </div>
-      </div>
-    </div>
-  );
-}
+const ph = (title, phase) => <Placeholder title={title} phase={phase} />;
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPlaceholder />} />
+      <Route path="/login" element={<Login />} />
+
+      {/* Admin area */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute role="admin">
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="employees" element={ph('Employees', 'Phase 2')} />
+        <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
+        <Route path="categories" element={ph('Categories', 'Phase 2')} />
+        <Route path="products" element={ph('Products', 'Phase 2')} />
+        <Route path="stock" element={ph('Stock / Inventory', 'Phase 2')} />
+        <Route path="suppliers" element={ph('Suppliers', 'Phase 2')} />
+        <Route path="customers" element={ph('Customers', 'Phase 2')} />
+        <Route path="purchases" element={ph('Purchases', 'Phase 3')} />
+        <Route path="sales" element={ph('Sales', 'Phase 3')} />
+        <Route path="distributions" element={ph('Distributions', 'Phase 3')} />
+        <Route path="orders" element={ph('Orders', 'Phase 3')} />
+        <Route path="payments" element={ph('Payments', 'Phase 3')} />
+        <Route path="expenses" element={ph('Expenses', 'Phase 3')} />
+        <Route path="services" element={ph('Services', 'Phase 6')} />
+        <Route path="approvals" element={ph('Approvals', 'Phase 4')} />
+        <Route path="reports" element={ph('Reports', 'Phase 7')} />
+        <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
+        <Route path="contacts" element={ph('Contacts', 'Phase 6')} />
+        <Route path="audit-logs" element={ph('Audit Logs', 'Phase 8')} />
+        <Route path="settings" element={ph('Settings', 'Phase 8')} />
+      </Route>
+
+      {/* User area */}
+      <Route
+        path="/app"
+        element={
+          <ProtectedRoute>
+            <UserLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<UserDashboard />} />
+        <Route path="products" element={ph('Products', 'Phase 2')} />
+        <Route path="stock" element={ph('Stock', 'Phase 2')} />
+        <Route path="sales/new" element={ph('New Sale', 'Phase 3')} />
+        <Route path="orders/new" element={ph('New Order', 'Phase 3')} />
+        <Route path="distributions" element={ph('Distributions', 'Phase 3')} />
+        <Route path="customers" element={ph('Customers', 'Phase 3')} />
+        <Route path="my-submissions" element={ph('My Submissions', 'Phase 4')} />
+        <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
+        <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
+      </Route>
+
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

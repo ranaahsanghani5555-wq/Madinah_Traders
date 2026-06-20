@@ -5,7 +5,8 @@ import { logger } from './utils/logger.js';
 
 async function start() {
   // Optional in-memory replica set for local dev (no external Mongo needed).
-  if (process.env.USE_MEMORY_DB === 'true' || env.mongoUri === 'memory') {
+  const usingMemory = process.env.USE_MEMORY_DB === 'true' || env.mongoUri === 'memory';
+  if (usingMemory) {
     const { startMemoryMongo } = await import('./config/devMongo.js');
     await startMemoryMongo();
   }
@@ -16,6 +17,14 @@ async function start() {
     logger.error('Failed to connect to MongoDB:');
     logger.error(err);
     process.exit(1);
+  }
+
+  // The in-memory DB is fresh each boot — seed it so logins/demo data exist.
+  if (usingMemory) {
+    const { seedDatabase, printCredentials } = await import('./seed.js');
+    await seedDatabase();
+    logger.info('In-memory DB seeded with demo data.');
+    printCredentials();
   }
 
   const app = createApp();

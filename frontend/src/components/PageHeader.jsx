@@ -1,0 +1,11 @@
+export default function PageHeader({ title, subtitle, actions }) {
+  return (
+    <div className="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+      <div>
+        <h4 className="mb-0">{title}</h4>
+        {subtitle && <small className="text-muted">{subtitle}</small>}
+      </div>
+      {actions && <div className="d-flex gap-2">{actions}</div>}
+    </div>
+  );
+}

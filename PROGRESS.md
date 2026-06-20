@@ -13,13 +13,19 @@ Living checklist. Update after every phase.
 - [x] Dev in-memory replica-set Mongo (no install needed)
 - **Acceptance:** ✅ both apps boot, `/api/health` ok (transactions enabled), login placeholder renders.
 
-## Phase 1 — Auth & RBAC
-- [ ] User model, login/refresh/logout/me, bcrypt, JWT
-- [ ] `auth` + `role` middleware
-- [ ] AuthContext, ProtectedRoute, login page
-- [ ] Admin/User layouts + role-based nav
-- [ ] Seed admin
-- **Acceptance:** role-based nav; user blocked from admin routes in UI + API (403).
+## Phase 1 — Auth & RBAC ✅
+- [x] User model (bcrypt), AuditLog model
+- [x] login/refresh/logout/me/register/change-password, JWT access+refresh, token rotation
+- [x] `auth` + `role` middleware, zod `validate` middleware, rate-limit on auth routes
+- [x] AuthContext, Axios interceptors (attach token; 401→refresh once→logout), ProtectedRoute
+- [x] Login page (RHF+zod), Admin/User layouts + role-based nav (responsive sidebar)
+- [x] Admin/User dashboards (Phase-1 placeholders), Placeholder pages for future modules
+- [x] Seed admin + employee user (auto-seed on in-memory boot)
+- [x] ESLint flat config (v9) both packages — clean
+- **Acceptance:** ✅ admin→admin nav, user→user nav; user blocked from admin routes in UI
+  (ProtectedRoute redirect) AND API (verified 403 on /auth/register, 401 no-token/bad-creds).
+- **Verified:** login (admin+user), /me, refresh, register(admin-only 403 for user),
+  no-token 401, bad-password 401, frontend serves + proxies + login via browser path.
 
 ## Phase 2 — Master data
 - [ ] Categories, Products(+gallery), Suppliers, Customers, Employees CRUD
