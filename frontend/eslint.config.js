@@ -22,6 +22,8 @@ export default [
       'react/prop-types': 'off',
       // Intentional pattern: reset form/local state when a modal opens.
       'react-hooks/set-state-in-effect': 'off',
+      // React Compiler hints (not using the compiler); RHF watch() is safe here.
+      'react-hooks/incompatible-library': 'off',
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },

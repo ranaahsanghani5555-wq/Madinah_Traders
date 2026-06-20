@@ -5,6 +5,7 @@ import { auth } from '../middlewares/auth.js';
 import { adminOnly } from '../middlewares/role.js';
 import { validate } from '../middlewares/validate.js';
 import { customerCreate, customerUpdate } from '../validators/masterValidators.js';
+import { createCustomer } from '../controllers/customerController.js';
 
 const c = crudFactory({
   Model: Customer,
@@ -17,8 +18,8 @@ const c = crudFactory({
 const router = Router();
 router.get('/', auth, c.list);
 router.get('/:id', auth, c.getOne);
-// Phase 2: admin CRUD. Phase 4 extends POST so users can submit → pending.
-router.post('/', auth, adminOnly, validate(customerCreate), c.create);
+// Any authenticated user may create: admins → approved, employees → pending.
+router.post('/', auth, validate(customerCreate), createCustomer);
 router.patch('/:id', auth, adminOnly, validate(customerUpdate), c.update);
 router.delete('/:id', auth, adminOnly, c.remove);
 

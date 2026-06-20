@@ -45,17 +45,34 @@ Living checklist. Update after every phase.
   CRUD cycle; image upload (multipart→/uploads); employees admin-only (user 403);
   user can view products, blocked from create (403). Frontend build + lint clean.
 
-## Phase 3 — Transactions
-- [ ] Purchases, Sales, Distributions, Orders, Payments, Expenses
-- [ ] Side effects via services (stock + balances on commit)
-- [ ] Admin create = auto-approved
-- **Acceptance:** approve purchase ↑stock+supplier bal; sale ↓stock+receivable; numbers auto-gen.
+## Phase 3 — Transactions ✅
+- [x] Models: Purchase, Sale, Distribution, Order, Payment, Expense (+approval mixin, line items)
+- [x] approvalService (side-effect engine), ledgerService, withTransaction helper
+- [x] Side effects via services (stock IN/OUT + supplier/customer balances + settlement payments)
+- [x] Admin create = auto-approved (immediate side effects in one txn)
+- [x] Server-side totals (utils/totals.js — never trust client)
+- [x] Auto doc numbers PO/INV/ORD/DIST/PAY/EXP (atomic Counter, txn-aware)
+- [x] Order→Sale conversion; payment posting updates against Sale/Purchase
+- [x] Frontend: LineItemsEditor, TransactionFormModal (create+edit), TransactionDetailModal,
+      TransactionListPage; pages Purchases/Sales/Distributions/Orders/Payments/Expenses
+- **Acceptance:** ✅ approve purchase ↑stock+supplier payable (+settlement payment);
+  sale ↓stock+receivable+paymentStatus; numbers auto-generate (PO-0001, INV-0001, ORD-0001).
+- **Verified:** purchase 8→58 + payable +3500; sale 120→110 + receivable +9500 partial;
+  order convert →stock -4 + fulfilled; standalone payment −customer balance.
 
-## Phase 4 — Approval workflow
-- [ ] pending status for user submissions
-- [ ] Approvals queue, transactional approve/reject
-- [ ] Notifications, My Submissions + resubmit
-- **Acceptance:** user sale pending = no stock change; approve commits in txn; reject untouched.
+## Phase 4 — Approval workflow ✅
+- [x] pending status for user submissions (no side effects on submit)
+- [x] Unified Approvals queue (all types, ?type filter), transactional approve/reject
+- [x] Reject = no side effects + reason; resubmit (edit) returns to pending + re-notifies admins
+- [x] Notifications (approval-request to admins, approval-result to submitter)
+- [x] My Submissions view (statuses, rejection reasons, edit & resubmit)
+- [x] User customer create → pending (admin create → approved)
+- **Acceptance:** ✅ user sale pending = stock UNCHANGED; admin approve commits stock+ledger
+  in ONE transaction; reject leaves everything untouched; submitter notified.
+- **Verified:** user sale pending (stock unchanged); admin approve (stock 110→90, receivable +29000);
+  reject (no change); resubmit→pending; user cannot approve (403);
+  **atomic rollback** — partial-failure approval (line 2 oversells) rolls back ALL stock and
+  keeps doc pending. Frontend build + lint clean; all modules transform.
 
 ## Phase 5 — Attendance
 - [ ] Check-in/out, records, admin grid + report

@@ -29,6 +29,9 @@ export default function CrudPage({
   toPayload = (v) => v,
   defaultValues = {},
   canWrite = false,
+  canCreate,
+  canEdit,
+  createLabel,
   searchable = true,
   searchPlaceholder = 'Search…',
   extraParams = {},
@@ -71,8 +74,11 @@ export default function CrudPage({
     onError: (e) => toast.error(apiError(e)),
   });
 
+  const allowCreate = canCreate ?? canWrite;
+  const allowEdit = canEdit ?? canWrite;
+
   const cols = [...columns];
-  if (canWrite) {
+  if (allowEdit) {
     cols.push({
       key: '_actions',
       header: '',
@@ -98,9 +104,9 @@ export default function CrudPage({
         title={title}
         subtitle={subtitle}
         actions={
-          canWrite && (
+          allowCreate && (
             <Button variant="success" onClick={() => setModal({ mode: 'create' })}>
-              + Add {title.replace(/s$/, '')}
+              {createLabel || `+ Add ${title.replace(/s$/, '')}`}
             </Button>
           )
         }

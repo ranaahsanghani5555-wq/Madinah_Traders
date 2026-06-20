@@ -6,6 +6,13 @@ import supplierRoutes from './supplierRoutes.js';
 import customerRoutes from './customerRoutes.js';
 import employeeRoutes from './employeeRoutes.js';
 import stockRoutes from './stockRoutes.js';
+import purchaseRoutes from './purchaseRoutes.js';
+import saleRoutes from './saleRoutes.js';
+import distributionRoutes from './distributionRoutes.js';
+import orderRoutes from './orderRoutes.js';
+import paymentRoutes from './paymentRoutes.js';
+import expenseRoutes from './expenseRoutes.js';
+import approvalRoutes from './approvalRoutes.js';
 
 export const apiRouter = Router();
 
@@ -24,7 +31,15 @@ apiRouter.use('/customers', customerRoutes);
 apiRouter.use('/employees', employeeRoutes);
 apiRouter.use('/stock', stockRoutes);
 
+// Phase 3 — transactions (+ Phase 4 approvals)
+apiRouter.use('/purchases', purchaseRoutes);
+apiRouter.use('/sales', saleRoutes);
+apiRouter.use('/distributions', distributionRoutes);
+apiRouter.use('/orders', orderRoutes);
+apiRouter.use('/payments', paymentRoutes);
+apiRouter.use('/expenses', expenseRoutes);
+apiRouter.use('/approvals', approvalRoutes);
+
 // Mounted in later phases:
-// Phase 3+: purchases, sales, distributions, orders, payments, expenses,
-//           approvals, attendance, services, contacts, notifications,
+// Phase 5+: attendance, services, contacts, notifications,
 //           reports, settings, audit-logs

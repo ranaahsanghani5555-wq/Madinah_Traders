@@ -11,7 +11,15 @@ import Customers from './pages/admin/Customers.jsx';
 import Employees from './pages/admin/Employees.jsx';
 import Products from './pages/admin/Products.jsx';
 import Stock from './pages/admin/Stock.jsx';
+import Purchases from './pages/transactions/Purchases.jsx';
+import Sales from './pages/transactions/Sales.jsx';
+import Distributions from './pages/transactions/Distributions.jsx';
+import Orders from './pages/transactions/Orders.jsx';
+import Payments from './pages/transactions/Payments.jsx';
+import Expenses from './pages/transactions/Expenses.jsx';
+import Approvals from './pages/admin/Approvals.jsx';
 import ProductsView from './pages/user/ProductsView.jsx';
+import MySubmissions from './pages/user/MySubmissions.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 
 const ph = (title, phase) => <Placeholder title={title} phase={phase} />;
@@ -39,14 +47,14 @@ export default function App() {
         <Route path="stock" element={<Stock />} />
         <Route path="suppliers" element={<Suppliers />} />
         <Route path="customers" element={<Customers />} />
-        <Route path="purchases" element={ph('Purchases', 'Phase 3')} />
-        <Route path="sales" element={ph('Sales', 'Phase 3')} />
-        <Route path="distributions" element={ph('Distributions', 'Phase 3')} />
-        <Route path="orders" element={ph('Orders', 'Phase 3')} />
-        <Route path="payments" element={ph('Payments', 'Phase 3')} />
-        <Route path="expenses" element={ph('Expenses', 'Phase 3')} />
+        <Route path="purchases" element={<Purchases />} />
+        <Route path="sales" element={<Sales />} />
+        <Route path="distributions" element={<Distributions />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="payments" element={<Payments />} />
+        <Route path="expenses" element={<Expenses />} />
         <Route path="services" element={ph('Services', 'Phase 6')} />
-        <Route path="approvals" element={ph('Approvals', 'Phase 4')} />
+        <Route path="approvals" element={<Approvals />} />
         <Route path="reports" element={ph('Reports', 'Phase 7')} />
         <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
         <Route path="contacts" element={ph('Contacts', 'Phase 6')} />
@@ -67,11 +75,11 @@ export default function App() {
         <Route path="dashboard" element={<UserDashboard />} />
         <Route path="products" element={<ProductsView />} />
         <Route path="stock" element={<Stock />} />
-        <Route path="sales/new" element={ph('New Sale', 'Phase 3')} />
-        <Route path="orders/new" element={ph('New Order', 'Phase 3')} />
-        <Route path="distributions" element={ph('Distributions', 'Phase 3')} />
-        <Route path="customers" element={ph('Customers', 'Phase 3')} />
-        <Route path="my-submissions" element={ph('My Submissions', 'Phase 4')} />
+        <Route path="sales/new" element={<Sales />} />
+        <Route path="orders/new" element={<Orders />} />
+        <Route path="distributions" element={<Distributions />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="my-submissions" element={<MySubmissions />} />
         <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
         <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
       </Route>

@@ -13,7 +13,9 @@ export default function Customers() {
       subtitle="Customer records (receivables)"
       queryKey="customers"
       api={customersApi}
-      canWrite={isAdmin}
+      canCreate
+      canEdit={isAdmin}
+      createLabel={isAdmin ? '+ Add Customer' : '+ Submit Customer'}
       searchPlaceholder="Search customers…"
       columns={[
         { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },
@@ -21,6 +23,7 @@ export default function Customers() {
         { key: 'phone', header: 'Phone' },
         { key: 'type', header: 'Type', render: (r) => <StatusBadge value={r.type} /> },
         { key: 'currentBalance', header: 'Receivable', render: (r) => formatMoney(r.currentBalance) },
+        { key: 'approval', header: 'Approval', render: (r) => <StatusBadge value={r.status} /> },
         { key: 'isActive', header: 'Status', render: (r) => <BoolBadge value={r.isActive} /> },
       ]}
       fields={[

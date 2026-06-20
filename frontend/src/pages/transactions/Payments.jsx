@@ -1,0 +1,194 @@
+import { useState } from 'react';
+import { Button, Form, InputGroup, Modal, Row, Col } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import PageHeader from '../../components/PageHeader.jsx';
+import DataTable from '../../components/DataTable.jsx';
+import StatusBadge from '../../components/StatusBadge.jsx';
+import { useDebounce } from '../../hooks/useDebounce.js';
+import { paymentsApi, customersApi, suppliersApi, approvalsApi } from '../../api/resources.js';
+import { apiError } from '../../api/client.js';
+import { formatMoney, formatDate } from '../../utils/format.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+
+function PaymentForm({ show, onClose, onSaved }) {
+  const { register, handleSubmit, watch, reset } = useForm({
+    defaultValues: { type: 'received', amount: 0, method: 'cash', partyId: '', reference: '' },
+  });
+  const type = watch('type');
+  const partyType = type === 'received' ? 'customer' : 'supplier';
+  const partyApi = partyType === 'customer' ? customersApi : suppliersApi;
+  const { data: parties } = useQuery({
+    queryKey: [partyType, 'all'],
+    queryFn: () => partyApi.list({ limit: 200 }),
+    enabled: show,
+  });
+
+  const mut = useMutation({
+    mutationFn: (v) =>
+      paymentsApi.create({
+        type: v.type,
+        party: { model: partyType === 'customer' ? 'Customer' : 'Supplier', id: v.partyId },
+        amount: Number(v.amount),
+        method: v.method,
+        reference: v.reference,
+      }),
+    onSuccess: (doc) => {
+      toast.success(`Payment ${doc.status === 'pending' ? 'submitted' : 'recorded'}`);
+      reset();
+      onSaved();
+    },
+    onError: (e) => toast.error(apiError(e)),
+  });
+
+  return (
+    <Modal show={show} onHide={onClose} centered>
+      <Form onSubmit={handleSubmit((v) => mut.mutate(v))}>
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">New Payment</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Row className="g-3">
+            <Col xs={6}>
+              <Form.Label className="small fw-semibold">Type</Form.Label>
+              <Form.Select {...register('type')}>
+                <option value="received">Received (from customer)</option>
+                <option value="paid">Paid (to supplier)</option>
+              </Form.Select>
+            </Col>
+            <Col xs={6}>
+              <Form.Label className="small fw-semibold text-capitalize">{partyType}</Form.Label>
+              <Form.Select {...register('partyId')}>
+                <option value="">— select —</option>
+                {(parties?.data || []).map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Form.Select>
+            </Col>
+            <Col xs={6}>
+              <Form.Label className="small fw-semibold">Amount</Form.Label>
+              <Form.Control type="number" step="0.01" {...register('amount')} />
+            </Col>
+            <Col xs={6}>
+              <Form.Label className="small fw-semibold">Method</Form.Label>
+              <Form.Select {...register('method')}>
+                {['cash', 'bank', 'cheque', 'online'].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </Form.Select>
+            </Col>
+            <Col xs={12}>
+              <Form.Label className="small fw-semibold">Reference</Form.Label>
+              <Form.Control {...register('reference')} placeholder="Cheque no, txn id…" />
+            </Col>
+          </Row>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="light" onClick={onClose} disabled={mut.isPending}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="success" disabled={mut.isPending}>
+            {mut.isPending ? 'Saving…' : 'Save'}
+          </Button>
+        </Modal.Footer>
+      </Form>
+    </Modal>
+  );
+}
+
+export default function Payments() {
+  const { isAdmin } = useAuth();
+  const qc = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const debounced = useDebounce(search);
+  const [showForm, setShowForm] = useState(false);
+
+  const params = { page, limit: 15, search: debounced };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['Payment', 'list', params],
+    queryFn: () => paymentsApi.list(params),
+  });
+
+  const act = useMutation({
+    mutationFn: ({ action, id, reason }) =>
+      action === 'approve' ? approvalsApi.approve('Payment', id) : approvalsApi.reject('Payment', id, reason),
+    onSuccess: () => {
+      toast.success('Done');
+      qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(apiError(e)),
+  });
+
+  return (
+    <>
+      <PageHeader
+        title="Payments"
+        subtitle="Money received & paid"
+        actions={
+          <Button variant="success" onClick={() => setShowForm(true)}>
+            + New Payment
+          </Button>
+        }
+      />
+      <InputGroup style={{ maxWidth: 280 }} className="mb-3">
+        <InputGroup.Text>🔍</InputGroup.Text>
+        <Form.Control placeholder="Search payment no…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </InputGroup>
+
+      <DataTable
+        loading={isLoading}
+        error={error}
+        rows={data?.data || []}
+        meta={data?.meta}
+        onPage={setPage}
+        emptyMessage="No payments yet."
+        columns={[
+          { key: 'paymentNo', header: '#', render: (r) => <strong>{r.paymentNo}</strong> },
+          { key: 'type', header: 'Type', render: (r) => <StatusBadge value={r.type === 'received' ? 'approved' : 'partial'} /> },
+          { key: 'typeText', header: 'Direction', render: (r) => r.type },
+          { key: 'amount', header: 'Amount', render: (r) => formatMoney(r.amount) },
+          { key: 'method', header: 'Method' },
+          { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
+          { key: 'status', header: 'Status', render: (r) => <StatusBadge value={r.status} /> },
+          ...(isAdmin
+            ? [
+                {
+                  key: '_act',
+                  header: '',
+                  className: 'text-end',
+                  render: (r) =>
+                    r.status === 'pending' ? (
+                      <div className="d-flex gap-1 justify-content-end">
+                        <Button size="sm" variant="outline-success" onClick={() => act.mutate({ action: 'approve', id: r._id })}>
+                          Approve
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline-danger"
+                          onClick={() => {
+                            const reason = window.prompt('Rejection reason?');
+                            if (reason) act.mutate({ action: 'reject', id: r._id, reason });
+                          }}
+                        >
+                          Reject
+                        </Button>
+                      </div>
+                    ) : null,
+                },
+              ]
+            : []),
+        ]}
+      />
+
+      {showForm && (
+        <PaymentForm show onClose={() => setShowForm(false)} onSaved={() => { setShowForm(false); qc.invalidateQueries({ queryKey: ['Payment'] }); }} />
+      )}
+    </>
+  );
+}

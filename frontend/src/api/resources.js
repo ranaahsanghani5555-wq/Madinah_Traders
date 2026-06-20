@@ -17,6 +17,25 @@ export const customersApi = resource('customers');
 export const employeesApi = resource('employees');
 export const productsApi = resource('products');
 
+export const purchasesApi = resource('purchases');
+export const salesApi = resource('sales');
+export const distributionsApi = resource('distributions');
+export const ordersApi = resource('orders');
+export const paymentsApi = resource('payments');
+export const expensesApi = resource('expenses');
+
+export const ordersExtra = {
+  convertToSale: (id, payload = {}) =>
+    api.post(`/orders/${id}/convert-to-sale`, payload).then((r) => r.data.data),
+};
+
+export const approvalsApi = {
+  queue: (params = {}) => api.get('/approvals', { params }).then((r) => r.data),
+  approve: (model, id) => api.patch(`/approvals/${model}/${id}/approve`).then((r) => r.data.data),
+  reject: (model, id, reason) =>
+    api.patch(`/approvals/${model}/${id}/reject`, { reason }).then((r) => r.data.data),
+};
+
 export const stockApi = {
   list: (params = {}) => api.get('/stock', { params }).then((r) => r.data),
   movements: (productId) => api.get(`/stock/${productId}/movements`).then((r) => r.data.data),

@@ -111,7 +111,6 @@ export async function seedDatabase() {
   ];
 
   for (const def of productDefs) {
-    // eslint-disable-next-line no-await-in-loop
     const product = await Product.create({
       name: def.name,
       sku: def.sku,
@@ -123,7 +122,6 @@ export async function seedDatabase() {
       lowStockThreshold: def.lowStockThreshold,
     });
     if (def.stock > 0) {
-      // eslint-disable-next-line no-await-in-loop
       await applyMovement({
         product: product._id,
         type: 'opening',

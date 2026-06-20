@@ -29,7 +29,6 @@ export async function persistImages(files = [], folder = 'products') {
   const urls = [];
   for (const file of files) {
     if (env.cloudinary.enabled) {
-      // eslint-disable-next-line no-await-in-loop
       const url = await uploadBufferToCloudinary(file.buffer, folder);
       urls.push(url);
     } else {
