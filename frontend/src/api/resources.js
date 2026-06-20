@@ -1,0 +1,32 @@
+import { api } from './client.js';
+
+/** Generic REST resource client matching the standard API envelope. */
+export function resource(path) {
+  return {
+    list: (params = {}) => api.get(`/${path}`, { params }).then((r) => r.data),
+    get: (id) => api.get(`/${path}/${id}`).then((r) => r.data.data),
+    create: (payload) => api.post(`/${path}`, payload).then((r) => r.data.data),
+    update: (id, payload) => api.patch(`/${path}/${id}`, payload).then((r) => r.data.data),
+    remove: (id) => api.delete(`/${path}/${id}`).then((r) => r.data.data),
+  };
+}
+
+export const categoriesApi = resource('categories');
+export const suppliersApi = resource('suppliers');
+export const customersApi = resource('customers');
+export const employeesApi = resource('employees');
+export const productsApi = resource('products');
+
+export const stockApi = {
+  list: (params = {}) => api.get('/stock', { params }).then((r) => r.data),
+  movements: (productId) => api.get(`/stock/${productId}/movements`).then((r) => r.data.data),
+  adjust: (payload) => api.post('/stock/adjust', payload).then((r) => r.data.data),
+};
+
+/** Multipart create/update for products (image gallery). */
+export const productsUpload = {
+  create: (formData) =>
+    api.post('/products', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data.data),
+  update: (id, formData) =>
+    api.patch(`/products/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data.data),
+};

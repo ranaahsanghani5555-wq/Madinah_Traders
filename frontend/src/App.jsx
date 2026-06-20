@@ -5,6 +5,13 @@ import UserLayout from './layouts/UserLayout.jsx';
 import Login from './pages/Login.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import UserDashboard from './pages/user/UserDashboard.jsx';
+import Categories from './pages/admin/Categories.jsx';
+import Suppliers from './pages/admin/Suppliers.jsx';
+import Customers from './pages/admin/Customers.jsx';
+import Employees from './pages/admin/Employees.jsx';
+import Products from './pages/admin/Products.jsx';
+import Stock from './pages/admin/Stock.jsx';
+import ProductsView from './pages/user/ProductsView.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 
 const ph = (title, phase) => <Placeholder title={title} phase={phase} />;
@@ -25,13 +32,13 @@ export default function App() {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="employees" element={ph('Employees', 'Phase 2')} />
+        <Route path="employees" element={<Employees />} />
         <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
-        <Route path="categories" element={ph('Categories', 'Phase 2')} />
-        <Route path="products" element={ph('Products', 'Phase 2')} />
-        <Route path="stock" element={ph('Stock / Inventory', 'Phase 2')} />
-        <Route path="suppliers" element={ph('Suppliers', 'Phase 2')} />
-        <Route path="customers" element={ph('Customers', 'Phase 2')} />
+        <Route path="categories" element={<Categories />} />
+        <Route path="products" element={<Products />} />
+        <Route path="stock" element={<Stock />} />
+        <Route path="suppliers" element={<Suppliers />} />
+        <Route path="customers" element={<Customers />} />
         <Route path="purchases" element={ph('Purchases', 'Phase 3')} />
         <Route path="sales" element={ph('Sales', 'Phase 3')} />
         <Route path="distributions" element={ph('Distributions', 'Phase 3')} />
@@ -58,8 +65,8 @@ export default function App() {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<UserDashboard />} />
-        <Route path="products" element={ph('Products', 'Phase 2')} />
-        <Route path="stock" element={ph('Stock', 'Phase 2')} />
+        <Route path="products" element={<ProductsView />} />
+        <Route path="stock" element={<Stock />} />
         <Route path="sales/new" element={ph('New Sale', 'Phase 3')} />
         <Route path="orders/new" element={ph('New Order', 'Phase 3')} />
         <Route path="distributions" element={ph('Distributions', 'Phase 3')} />

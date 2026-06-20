@@ -27,11 +27,23 @@ Living checklist. Update after every phase.
 - **Verified:** login (admin+user), /me, refresh, register(admin-only 403 for user),
   no-token 401, bad-password 401, frontend serves + proxies + login via browser path.
 
-## Phase 2 — Master data
-- [ ] Categories, Products(+gallery), Suppliers, Customers, Employees CRUD
-- [ ] StockMovement model + stockService + cached currentStock
-- [ ] Counter + numberService
-- **Acceptance:** admin CRUD all master data; images upload; stock shows 0.
+## Phase 2 — Master data ✅
+- [x] Models: Category, Product (virtual isLowStock), Supplier, Customer, Employee, Settings, Counter
+- [x] StockMovement ledger + stockService (applyMovement/reverse/recompute, oversell guard)
+- [x] Counter + numberService (atomic INV-0001 style numbers, txn-aware)
+- [x] Generic crudFactory (paginate/search/sort/filter/soft-delete + audit)
+- [x] Cloudinary config + multer upload middleware (local /uploads fallback)
+- [x] Routes: categories, products(+upload), suppliers, customers, employees, stock
+- [x] Seed: 3 categories, 10 products (varied stock via ledger), 3 suppliers, 5 customers, employee
+- [x] Frontend: reusable DataTable/CrudPage/CrudFormModal/ConfirmDialog/StatusBadge/States
+- [x] Admin pages: Categories, Suppliers, Customers, Employees, Products(+gallery), Stock(+movements+adjust)
+- [x] User pages: Products catalog (read-only), Stock (read-only, adjust hidden)
+- **Acceptance:** ✅ admin CRUDs all master data; product images upload (local fallback verified);
+  stock ledger-backed and reconciles (currentStock == Σ movements).
+- **Verified (API):** categories/products/suppliers/customers list; opening balance init;
+  low-stock filter (4 items); movements; adjust; oversell blocked (409); reconciliation match;
+  CRUD cycle; image upload (multipart→/uploads); employees admin-only (user 403);
+  user can view products, blocked from create (403). Frontend build + lint clean.
 
 ## Phase 3 — Transactions
 - [ ] Purchases, Sales, Distributions, Orders, Payments, Expenses

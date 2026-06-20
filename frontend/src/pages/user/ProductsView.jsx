@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Form, InputGroup, Card, Row, Col, Image, Badge } from 'react-bootstrap';
+import { useQuery } from '@tanstack/react-query';
+import PageHeader from '../../components/PageHeader.jsx';
+import { LoadingState, EmptyState, ErrorState } from '../../components/States.jsx';
+import { useDebounce } from '../../hooks/useDebounce.js';
+import { productsApi } from '../../api/resources.js';
+import { formatMoney } from '../../utils/format.js';
+
+export default function ProductsView() {
+  const [search, setSearch] = useState('');
+  const debounced = useDebounce(search);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['products', 'view', debounced],
+    queryFn: () => productsApi.list({ search: debounced, limit: 60, isActive: true }),
+  });
+
+  return (
+    <>
+      <PageHeader title="Products" subtitle="Catalog & available stock" />
+      <InputGroup style={{ maxWidth: 320 }} className="mb-3">
+        <InputGroup.Text>🔍</InputGroup.Text>
+        <Form.Control placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </InputGroup>
+
+      {isLoading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState error={error} />
+      ) : !data?.data?.length ? (
+        <EmptyState message="No products found." />
+      ) : (
+        <Row className="g-3">
+          {data.data.map((p) => (
+            <Col xs={6} md={4} lg={3} key={p._id}>
+              <Card className="h-100">
+                {p.images?.[0] ? (
+                  <Image src={p.images[0]} style={{ height: 120, objectFit: 'cover' }} />
+                ) : (
+                  <div className="bg-light d-flex align-items-center justify-content-center" style={{ height: 120, fontSize: 36 }}>
+                    📦
+                  </div>
+                )}
+                <Card.Body className="p-2">
+                  <div className="fw-semibold small text-truncate" title={p.name}>
+                    {p.name}
+                  </div>
+                  <div className="text-muted small">{p.sku}</div>
+                  <div className="fw-bold text-success">{formatMoney(p.salePrice)}</div>
+                  <Badge bg={p.currentStock <= p.lowStockThreshold ? 'danger' : 'success'}>
+                    {p.currentStock} {p.unit}
+                  </Badge>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
+    </>
+  );
+}
