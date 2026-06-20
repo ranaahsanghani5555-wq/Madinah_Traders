@@ -21,7 +21,11 @@ import { Product } from './models/Product.js';
 import { StockMovement } from './models/StockMovement.js';
 import { Counter } from './models/Counter.js';
 import { Settings } from './models/Settings.js';
+import { Sale } from './models/Sale.js';
+import { Notification } from './models/Notification.js';
 import { applyMovement } from './services/stockService.js';
+import { computeTotals } from './utils/totals.js';
+import { nextNumber } from './services/numberService.js';
 
 export async function seedDatabase() {
   await Promise.all([
@@ -34,6 +38,8 @@ export async function seedDatabase() {
     StockMovement.deleteMany({}),
     Counter.deleteMany({}),
     Settings.deleteMany({}),
+    Sale.deleteMany({}),
+    Notification.deleteMany({}),
   ]);
 
   // ── Settings singleton ────────────────────────────────
@@ -132,6 +138,36 @@ export async function seedDatabase() {
         note: 'Opening stock (seed)',
       });
     }
+  }
+
+  // ── A couple of PENDING, employee-submitted sales (demo the approval queue) ──
+  const rice = await Product.findOne({ sku: 'RICE-5KG' });
+  const oil = await Product.findOne({ sku: 'OIL-5L' });
+  const [aliStore, hassanMart] = await Customer.find().limit(2);
+
+  const pendingSales = [
+    { customer: aliStore._id, items: [{ product: rice._id, quantity: 6, unitPrice: rice.salePrice }] },
+    { customer: hassanMart._id, items: [{ product: oil._id, quantity: 4, unitPrice: oil.salePrice }], paidAmount: 5000 },
+  ];
+  for (const ps of pendingSales) {
+    const totals = computeTotals(ps);
+    const invoiceNo = await nextNumber('INV');
+    const sale = await Sale.create({
+      ...ps,
+      ...totals,
+      invoiceNo,
+      status: 'pending',
+      submittedBy: employeeUser._id,
+      submittedAt: new Date(),
+    });
+    await Notification.create({
+      recipient: admin._id,
+      role: 'admin',
+      type: 'approval-request',
+      title: 'New Sale pending approval',
+      message: `${employeeUser.name} submitted sale ${sale.invoiceNo}.`,
+      ref: { model: 'Sale', id: sale._id },
+    });
   }
 
   return { admin, employeeUser };

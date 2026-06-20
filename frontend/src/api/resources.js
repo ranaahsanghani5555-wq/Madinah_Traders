@@ -43,6 +43,15 @@ export const notificationsApi = {
   markAllRead: () => api.patch('/notifications/read-all').then((r) => r.data.data),
 };
 
+export const settingsApi = {
+  get: () => api.get('/settings').then((r) => r.data.data),
+  update: (payload) => api.patch('/settings', payload).then((r) => r.data.data),
+};
+
+export const auditApi = {
+  list: (params = {}) => api.get('/audit-logs', { params }).then((r) => r.data),
+};
+
 export const reportsApi = {
   get: (type, params = {}) => api.get(`/reports/${type}`, { params }).then((r) => r.data.data),
   adminDashboard: () => api.get('/reports/dashboard').then((r) => r.data.data),

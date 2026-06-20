@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
@@ -25,6 +26,18 @@ export function createApp() {
   );
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
+
+  // Global API rate limit (auth routes have a stricter limiter of their own).
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 1000,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { success: false, error: { message: 'Too many requests', code: 'RATE_LIMITED' } },
+    })
+  );
   app.use(
     morgan('dev', {
       stream: { write: (msg) => logger.http?.(msg.trim()) ?? logger.debug(msg.trim()) },

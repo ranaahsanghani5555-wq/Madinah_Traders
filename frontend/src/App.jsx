@@ -22,13 +22,12 @@ import AttendanceAdmin from './pages/admin/AttendanceAdmin.jsx';
 import Services from './pages/admin/Services.jsx';
 import Contacts from './pages/admin/Contacts.jsx';
 import Reports from './pages/admin/Reports.jsx';
+import Settings from './pages/admin/Settings.jsx';
+import AuditLogs from './pages/admin/AuditLogs.jsx';
 import Notifications from './pages/Notifications.jsx';
 import ProductsView from './pages/user/ProductsView.jsx';
 import MySubmissions from './pages/user/MySubmissions.jsx';
 import Attendance from './pages/user/Attendance.jsx';
-import Placeholder from './pages/Placeholder.jsx';
-
-const ph = (title, phase) => <Placeholder title={title} phase={phase} />;
 
 export default function App() {
   return (
@@ -64,8 +63,8 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="contacts" element={<Contacts />} />
-        <Route path="audit-logs" element={ph('Audit Logs', 'Phase 8')} />
-        <Route path="settings" element={ph('Settings', 'Phase 8')} />
+        <Route path="audit-logs" element={<AuditLogs />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
 
       {/* User area */}

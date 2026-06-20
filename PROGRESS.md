@@ -105,8 +105,23 @@ Living checklist. Update after every phase.
   inventory value; receivables/payables; CSV (text/csv with header row); my-dashboard;
   user→reports 403.
 
-## Phase 8 — Hardening
-- [ ] Audit log view, Settings screen
-- [ ] helmet/cors/rate-limit, validation pass, pagination polish
-- [ ] Seed script, README
-- **Acceptance:** audit logs record; settings editable; security active; `npm run seed` works.
+## Phase 8 — Hardening ✅
+- [x] Audit logs view (admin, filters), Settings screen (admin, get/update)
+- [x] helmet + cors whitelist + rate-limit (global + stricter auth limiter)
+- [x] zod validation on every write; pagination/filter across lists
+- [x] Seed expanded with 2 pending employee sales + notifications
+- [x] README (setup, demo accounts, features, API overview, scripts)
+- **Acceptance:** ✅ audit logs record (login/update/create/approve…); settings editable
+  (incl. oversell toggle, verified); security active; `npm run seed` populates demo data.
+- **Verified:** 2 seeded pending sales in queue; settings get/update; oversell toggle works;
+  audit records login/update/create; user→settings/audit 403.
+
+## Definition of Done ✅
+- [x] All 8 phases pass acceptance criteria.
+- [x] RBAC enforced server-side on every route (verified user-token 403s throughout).
+- [x] Approval gates ALL stock/financial side effects, executed transactionally (atomic rollback verified).
+- [x] Stock reconciles: **all 10 products** currentStock == Σ StockMovement directions.
+- [x] Reports return correct figures vs seed; CSV export works.
+- [x] Both apps run with documented commands; `.env.example` complete; README explains setup
+      (incl. Atlas/replica-set note for transactions).
+- [x] ESLint clean (both packages); no dead mocks; secrets only in `.env`.
