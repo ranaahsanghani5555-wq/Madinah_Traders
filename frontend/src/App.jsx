@@ -19,6 +19,9 @@ import Payments from './pages/transactions/Payments.jsx';
 import Expenses from './pages/transactions/Expenses.jsx';
 import Approvals from './pages/admin/Approvals.jsx';
 import AttendanceAdmin from './pages/admin/AttendanceAdmin.jsx';
+import Services from './pages/admin/Services.jsx';
+import Contacts from './pages/admin/Contacts.jsx';
+import Notifications from './pages/Notifications.jsx';
 import ProductsView from './pages/user/ProductsView.jsx';
 import MySubmissions from './pages/user/MySubmissions.jsx';
 import Attendance from './pages/user/Attendance.jsx';
@@ -55,11 +58,11 @@ export default function App() {
         <Route path="orders" element={<Orders />} />
         <Route path="payments" element={<Payments />} />
         <Route path="expenses" element={<Expenses />} />
-        <Route path="services" element={ph('Services', 'Phase 6')} />
+        <Route path="services" element={<Services />} />
         <Route path="approvals" element={<Approvals />} />
         <Route path="reports" element={ph('Reports', 'Phase 7')} />
-        <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
-        <Route path="contacts" element={ph('Contacts', 'Phase 6')} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="contacts" element={<Contacts />} />
         <Route path="audit-logs" element={ph('Audit Logs', 'Phase 8')} />
         <Route path="settings" element={ph('Settings', 'Phase 8')} />
       </Route>
@@ -83,7 +86,7 @@ export default function App() {
         <Route path="customers" element={<Customers />} />
         <Route path="my-submissions" element={<MySubmissions />} />
         <Route path="attendance" element={<Attendance />} />
-        <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
+        <Route path="notifications" element={<Notifications />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/login" replace />} />

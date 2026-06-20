@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Navbar, Container, Dropdown, Offcanvas, Button } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext.jsx';
+import NotificationBell from '../components/NotificationBell.jsx';
 
 function NavList({ nav, onNavigate }) {
   return (
@@ -72,7 +73,8 @@ export default function DashboardLayout({ nav, title }) {
             ☰
           </Button>
           <Navbar.Brand className="d-lg-none mt-brand">Madina Traders</Navbar.Brand>
-          <div className="ms-auto">
+          <div className="ms-auto d-flex align-items-center gap-2">
+            <NotificationBell />
             <Dropdown align="end">
               <Dropdown.Toggle variant="light" size="sm" id="user-menu">
                 <span className="me-1">👤</span>

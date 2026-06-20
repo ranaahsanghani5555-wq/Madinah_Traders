@@ -82,9 +82,16 @@ Living checklist. Update after every phase.
 - **Verified:** check-in (present), double check-in 409, check-out (hours+checkout),
   /me records, admin grid, admin upsert, user→grid 403.
 
-## Phase 6 — Services, Contacts, Notifications
-- [ ] Service jobs, contacts, notification bell + mark-read, low-stock alerts
-- **Acceptance:** notifications in real flows; low-stock fires.
+## Phase 6 — Services, Contacts, Notifications ✅
+- [x] Service model (approval `status` + separate `jobStatus` lifecycle), registered in approval engine
+- [x] Contact model + CRUD (create any auth; admin resolves)
+- [x] Notification controller (scoped list, unread count, mark read / read-all)
+- [x] Low-stock notifications auto-fire when an outbound movement crosses the threshold
+- [x] Frontend: NotificationBell (topbar, unread badge, poll), Notifications page,
+      Services page (create + job-status), Contacts page (create + status)
+- **Acceptance:** ✅ notifications fire in real flows (approval-request/result); low-stock fires.
+- **Verified:** low-stock notif on threshold-crossing sale (Tea, Oil); service pending→approve;
+  approval-request to admin + approval-result to user; contacts create/list; read-all → 0 unread.
 
 ## Phase 7 — Reports & Dashboards
 - [ ] Reports (sales/purchase/inventory/profit/receivables/payables/expense/attendance) + CSV + charts

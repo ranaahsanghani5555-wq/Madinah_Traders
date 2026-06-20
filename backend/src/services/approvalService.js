@@ -5,6 +5,7 @@ import { Order } from '../models/Order.js';
 import { Payment } from '../models/Payment.js';
 import { Expense } from '../models/Expense.js';
 import { Customer } from '../models/Customer.js';
+import { Service } from '../models/Service.js';
 import { Settings } from '../models/Settings.js';
 import { applyMovement } from './stockService.js';
 import { adjustCustomerBalance, adjustSupplierBalance } from './ledgerService.js';
@@ -23,6 +24,7 @@ const REGISTRY = {
   Payment: { Model: Payment, numberField: 'paymentNo', defaultPrefix: 'PAY' },
   Expense: { Model: Expense, numberField: 'expenseNo', defaultPrefix: 'EXP' },
   Customer: { Model: Customer }, // approvable master record, no number
+  Service: { Model: Service, numberField: 'serviceNo', defaultPrefix: 'SRV' },
 };
 
 export function getRegistry(modelName) {
@@ -110,6 +112,10 @@ async function applySideEffects(modelName, doc, userId, session) {
 
     case 'Customer':
       // Approving a user-submitted customer simply makes it active master data.
+      break;
+
+    case 'Service':
+      // No financial/stock side effects; approval activates the service job.
       break;
 
     default:

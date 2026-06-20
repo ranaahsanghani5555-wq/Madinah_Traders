@@ -29,6 +29,20 @@ export const ordersExtra = {
     api.post(`/orders/${id}/convert-to-sale`, payload).then((r) => r.data.data),
 };
 
+export const servicesApi = resource('services');
+
+export const contactsApi = {
+  list: (params = {}) => api.get('/contacts', { params }).then((r) => r.data),
+  create: (payload) => api.post('/contacts', payload).then((r) => r.data.data),
+  updateStatus: (id, status) => api.patch(`/contacts/${id}`, { status }).then((r) => r.data.data),
+};
+
+export const notificationsApi = {
+  list: (params = {}) => api.get('/notifications', { params }).then((r) => r.data),
+  markRead: (id) => api.patch(`/notifications/${id}/read`).then((r) => r.data.data),
+  markAllRead: () => api.patch('/notifications/read-all').then((r) => r.data.data),
+};
+
 export const attendanceApi = {
   checkIn: () => api.post('/attendance/check-in').then((r) => r.data.data),
   checkOut: () => api.post('/attendance/check-out').then((r) => r.data.data),

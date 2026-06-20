@@ -2,6 +2,7 @@ import { Product } from '../models/Product.js';
 import { StockMovement } from '../models/StockMovement.js';
 import { Settings } from '../models/Settings.js';
 import { ApiError } from '../utils/apiResponse.js';
+import { notifyAdmins } from './notificationService.js';
 
 /**
  * The ONLY place stock is mutated. Records a StockMovement (ledger) and updates
@@ -32,6 +33,7 @@ export async function applyMovement({
   if (!prod) throw new ApiError('Product not found for stock movement', 404, 'PRODUCT_NOT_FOUND');
 
   const delta = direction === 'in' ? quantity : -quantity;
+  const prevBalance = prod.currentStock;
   const newBalance = prod.currentStock + delta;
 
   if (direction === 'out' && newBalance < 0 && !allowOversell) {
@@ -65,6 +67,17 @@ export async function applyMovement({
     ],
     { session }
   );
+
+  // Low-stock alert when an outbound movement crosses the threshold downward.
+  // Best-effort, non-blocking; not tied to the transaction session.
+  if (direction === 'out' && prevBalance > prod.lowStockThreshold && newBalance <= prod.lowStockThreshold) {
+    notifyAdmins({
+      type: 'low-stock',
+      title: `Low stock: ${prod.name}`,
+      message: `${prod.name} (${prod.sku}) is at ${newBalance} ${prod.unit}, threshold ${prod.lowStockThreshold}.`,
+      ref: { model: 'Product', id: prod._id },
+    });
+  }
 
   return { movement, product: prod };
 }
