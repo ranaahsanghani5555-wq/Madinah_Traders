@@ -21,6 +21,7 @@ import Approvals from './pages/admin/Approvals.jsx';
 import AttendanceAdmin from './pages/admin/AttendanceAdmin.jsx';
 import Services from './pages/admin/Services.jsx';
 import Contacts from './pages/admin/Contacts.jsx';
+import Reports from './pages/admin/Reports.jsx';
 import Notifications from './pages/Notifications.jsx';
 import ProductsView from './pages/user/ProductsView.jsx';
 import MySubmissions from './pages/user/MySubmissions.jsx';
@@ -60,7 +61,7 @@ export default function App() {
         <Route path="expenses" element={<Expenses />} />
         <Route path="services" element={<Services />} />
         <Route path="approvals" element={<Approvals />} />
-        <Route path="reports" element={ph('Reports', 'Phase 7')} />
+        <Route path="reports" element={<Reports />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="contacts" element={<Contacts />} />
         <Route path="audit-logs" element={ph('Audit Logs', 'Phase 8')} />

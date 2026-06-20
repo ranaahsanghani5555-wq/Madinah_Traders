@@ -93,10 +93,17 @@ Living checklist. Update after every phase.
 - **Verified:** low-stock notif on threshold-crossing sale (Tea, Oil); service pending→approve;
   approval-request to admin + approval-result to user; contacts create/list; read-all → 0 unread.
 
-## Phase 7 — Reports & Dashboards
-- [ ] Reports (sales/purchase/inventory/profit/receivables/payables/expense/attendance) + CSV + charts
-- [ ] Admin + user dashboards
-- **Acceptance:** correct numbers vs seed; CSV downloads; charts render.
+## Phase 7 — Reports & Dashboards ✅
+- [x] Reports: sales, purchases, inventory, profit (rev−COGS−expenses), receivables, payables,
+      expenses (by category), attendance — all with date filters + CSV export
+- [x] Admin dashboard KPIs (sales today/month, pending, low-stock, receivables/payables,
+      recent sales, 7-day revenue area chart) + clickable cards
+- [x] User dashboard (my sales month, my pending, attendance today)
+- [x] Frontend Reports page (tabbed, date filters, summary cards, charts, CSV download)
+- **Acceptance:** ✅ correct numbers vs seed; CSV downloads; charts render.
+- **Verified:** dashboard KPIs; profit math (14500 rev − 12000 COGS − 20000 exp = −17500 net);
+  inventory value; receivables/payables; CSV (text/csv with header row); my-dashboard;
+  user→reports 403.
 
 ## Phase 8 — Hardening
 - [ ] Audit log view, Settings screen

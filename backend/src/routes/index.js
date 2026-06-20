@@ -17,6 +17,7 @@ import attendanceRoutes from './attendanceRoutes.js';
 import serviceRoutes from './serviceRoutes.js';
 import contactRoutes from './contactRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
+import reportRoutes from './reportRoutes.js';
 
 export const apiRouter = Router();
 
@@ -52,5 +53,8 @@ apiRouter.use('/services', serviceRoutes);
 apiRouter.use('/contacts', contactRoutes);
 apiRouter.use('/notifications', notificationRoutes);
 
+// Phase 7 — reports & dashboards
+apiRouter.use('/reports', reportRoutes);
+
 // Mounted in later phases:
-// Phase 7+: reports, settings, audit-logs
+// Phase 8: settings, audit-logs

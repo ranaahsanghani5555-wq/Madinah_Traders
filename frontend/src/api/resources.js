@@ -43,6 +43,23 @@ export const notificationsApi = {
   markAllRead: () => api.patch('/notifications/read-all').then((r) => r.data.data),
 };
 
+export const reportsApi = {
+  get: (type, params = {}) => api.get(`/reports/${type}`, { params }).then((r) => r.data.data),
+  adminDashboard: () => api.get('/reports/dashboard').then((r) => r.data.data),
+  myDashboard: () => api.get('/reports/my-dashboard').then((r) => r.data.data),
+  downloadCSV: async (type, params = {}) => {
+    const res = await api.get(`/reports/${type}`, { params: { ...params, format: 'csv' }, responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${type}-report.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+};
+
 export const attendanceApi = {
   checkIn: () => api.post('/attendance/check-in').then((r) => r.data.data),
   checkOut: () => api.post('/attendance/check-out').then((r) => r.data.data),
