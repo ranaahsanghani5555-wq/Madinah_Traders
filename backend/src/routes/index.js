@@ -13,6 +13,7 @@ import orderRoutes from './orderRoutes.js';
 import paymentRoutes from './paymentRoutes.js';
 import expenseRoutes from './expenseRoutes.js';
 import approvalRoutes from './approvalRoutes.js';
+import attendanceRoutes from './attendanceRoutes.js';
 
 export const apiRouter = Router();
 
@@ -40,6 +41,8 @@ apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/expenses', expenseRoutes);
 apiRouter.use('/approvals', approvalRoutes);
 
+// Phase 5 — attendance
+apiRouter.use('/attendance', attendanceRoutes);
+
 // Mounted in later phases:
-// Phase 5+: attendance, services, contacts, notifications,
-//           reports, settings, audit-logs
+// Phase 6+: services, contacts, notifications, reports, settings, audit-logs

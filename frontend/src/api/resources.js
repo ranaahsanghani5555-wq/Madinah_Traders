@@ -29,6 +29,14 @@ export const ordersExtra = {
     api.post(`/orders/${id}/convert-to-sale`, payload).then((r) => r.data.data),
 };
 
+export const attendanceApi = {
+  checkIn: () => api.post('/attendance/check-in').then((r) => r.data.data),
+  checkOut: () => api.post('/attendance/check-out').then((r) => r.data.data),
+  me: (params = {}) => api.get('/attendance/me', { params }).then((r) => r.data.data),
+  list: (params = {}) => api.get('/attendance', { params }).then((r) => r.data),
+  upsert: (payload) => api.patch('/attendance', payload).then((r) => r.data.data),
+};
+
 export const approvalsApi = {
   queue: (params = {}) => api.get('/approvals', { params }).then((r) => r.data),
   approve: (model, id) => api.patch(`/approvals/${model}/${id}/approve`).then((r) => r.data.data),

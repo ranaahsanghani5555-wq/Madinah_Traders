@@ -18,8 +18,10 @@ import Orders from './pages/transactions/Orders.jsx';
 import Payments from './pages/transactions/Payments.jsx';
 import Expenses from './pages/transactions/Expenses.jsx';
 import Approvals from './pages/admin/Approvals.jsx';
+import AttendanceAdmin from './pages/admin/AttendanceAdmin.jsx';
 import ProductsView from './pages/user/ProductsView.jsx';
 import MySubmissions from './pages/user/MySubmissions.jsx';
+import Attendance from './pages/user/Attendance.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 
 const ph = (title, phase) => <Placeholder title={title} phase={phase} />;
@@ -41,7 +43,7 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="employees" element={<Employees />} />
-        <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
+        <Route path="attendance" element={<AttendanceAdmin />} />
         <Route path="categories" element={<Categories />} />
         <Route path="products" element={<Products />} />
         <Route path="stock" element={<Stock />} />
@@ -80,7 +82,7 @@ export default function App() {
         <Route path="distributions" element={<Distributions />} />
         <Route path="customers" element={<Customers />} />
         <Route path="my-submissions" element={<MySubmissions />} />
-        <Route path="attendance" element={ph('Attendance', 'Phase 5')} />
+        <Route path="attendance" element={<Attendance />} />
         <Route path="notifications" element={ph('Notifications', 'Phase 6')} />
       </Route>
 

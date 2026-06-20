@@ -74,9 +74,13 @@ Living checklist. Update after every phase.
   **atomic rollback** — partial-failure approval (line 2 oversells) rolls back ALL stock and
   keeps doc pending. Frontend build + lint clean; all modules transform.
 
-## Phase 5 — Attendance
-- [ ] Check-in/out, records, admin grid + report
-- **Acceptance:** worked hours computed; admin daily grid.
+## Phase 5 — Attendance ✅
+- [x] Attendance model (unique {employee,date}), check-in/out, worked-hours computed
+- [x] Routes: check-in, check-out, /me, admin list (filters), admin upsert (mark/edit)
+- [x] Frontend: user Attendance (check in/out + records), admin Attendance grid + mark/edit
+- **Acceptance:** ✅ worked hours computed on check-out; admin daily grid with filters.
+- **Verified:** check-in (present), double check-in 409, check-out (hours+checkout),
+  /me records, admin grid, admin upsert, user→grid 403.
 
 ## Phase 6 — Services, Contacts, Notifications
 - [ ] Service jobs, contacts, notification bell + mark-read, low-stock alerts
