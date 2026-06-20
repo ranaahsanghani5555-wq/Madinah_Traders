@@ -1,0 +1,13 @@
+{
+  "name": "madina-traders",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Madina Munawara Traders — Business Management System (MERN)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev:mem",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed:mem",
+    "build": "npm --prefix frontend run build"
+  }
+}
