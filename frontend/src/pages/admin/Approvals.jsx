@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Form, Badge, Modal } from 'react-bootstrap';
+import { Button, Form, Modal } from 'react-bootstrap';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -26,7 +26,7 @@ export default function Approvals() {
       <PageHeader
         title="Approvals Queue"
         subtitle="Pending employee submissions awaiting review"
-        actions={<Badge bg="warning" text="dark" className="fs-6">{data?.meta?.total ?? 0} pending</Badge>}
+        actions={<span className="mt-pill mt-pill-warning" style={{ fontSize: '0.8rem' }}>{data?.meta?.total ?? 0} pending</span>}
       />
 
       <Form.Select style={{ maxWidth: 220 }} className="mb-3" value={type} onChange={(e) => setType(e.target.value)}>
@@ -45,9 +45,9 @@ export default function Approvals() {
         meta={null}
         onPage={() => {}}
         rowKey="_id"
-        emptyMessage="🎉 Nothing pending — all caught up."
+        emptyMessage="Nothing pending — all caught up."
         columns={[
-          { key: '_model', header: 'Type', render: (r) => <Badge bg="secondary">{r._model}</Badge> },
+          { key: '_model', header: 'Type', render: (r) => <span className="mt-pill mt-pill-secondary">{r._model}</span> },
           {
             key: 'number',
             header: '#',

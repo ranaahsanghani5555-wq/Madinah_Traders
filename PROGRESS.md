@@ -116,6 +116,25 @@ Living checklist. Update after every phase.
 - **Verified:** 2 seeded pending sales in queue; settings get/update; oversell toggle works;
   audit records login/update/create; user→settings/audit 403.
 
+## Phase 9 — UI redesign & optimization 🚧 (uncommitted)
+- [x] Light "Minimal / Linear" theme (paper-white, hairline borders, single emerald accent),
+      fully CSS-variable driven; replaced generic dark SaaS template
+- [x] Lucide icon system (replaced all emoji nav/search icons); Inter type
+- [x] Rebuilt DashboardLayout: collapsible nav, breadcrumbs, sidebar footer user card,
+      avatar topbar menu, ⌘K command palette
+- [x] Dashboard: connected stat strip (Stripe-style), structured card headers, intentional
+      empty states, live "Needs attention" panels (pending approvals + low stock)
+- [x] **Bug fix:** stock Status column reused payment badges ("UNPAID" for 0 stock) →
+      now semantic In stock / Low / Out of stock
+- [x] Skeleton loaders (shimmer, header-preserving) replace spinners on all lists
+- [x] **Perf:** route-based code-splitting + vendor chunks (charts/react/ui/forms);
+      952kB monolith → ~150kB entry + lazy chunks; React Query staleTime/gcTime caching
+- [x] Sortable table columns (CrudPage, TransactionListPage, client-side on Stock)
+- [x] URL-synced search/filter/page/sort (shareable, survives refresh)
+- [x] Count-up animated dashboard figures; persisted light/dark theme toggle (re-added dark palette)
+- [x] Theme-aware charts (Recharts reads CSS vars); icon consistency pass; record-count chips
+- **Verified:** all 27 API GETs 200; RBAC 403s; CRUD cycle; sort param; lint + build clean.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

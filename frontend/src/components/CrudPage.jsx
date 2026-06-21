@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Form, InputGroup } from 'react-bootstrap';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
+import { Search } from 'lucide-react';
 import PageHeader from './PageHeader.jsx';
 import DataTable from './DataTable.jsx';
+import TablePanel from './TablePanel.jsx';
 import CrudFormModal from './CrudFormModal.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import { useDebounce } from '../hooks/useDebounce.js';
@@ -39,13 +42,32 @@ export default function CrudPage({
   rowActions = null,
 }) {
   const qc = useQueryClient();
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  // List state is seeded from the URL so filtered views are shareable & survive refresh.
+  const [sp, setSp] = useSearchParams();
+  const [page, setPage] = useState(() => Number(sp.get('page')) || 1);
+  const [search, setSearch] = useState(() => sp.get('q') || '');
+  const [sort, setSort] = useState(() => sp.get('sort') || '');
   const debounced = useDebounce(search);
   const [modal, setModal] = useState(null); // null | {mode:'create'|'edit', row}
   const [toDelete, setToDelete] = useState(null);
 
-  const params = { page, limit: 15, search: debounced, ...extraParams };
+  // Reflect state back into the URL (replace, so it doesn't spam history).
+  useEffect(() => {
+    const next = {};
+    if (debounced) next.q = debounced;
+    if (page > 1) next.page = String(page);
+    if (sort) next.sort = sort;
+    setSp(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced, page, sort]);
+
+  // Click a sortable header: field → -field → cleared
+  const toggleSort = (field) => {
+    setSort((cur) => (cur === field ? `-${field}` : cur === `-${field}` ? '' : field));
+    setPage(1);
+  };
+
+  const params = { page, limit: 15, search: debounced, ...(sort ? { sort } : {}), ...extraParams };
   const { data, isLoading, error } = useQuery({
     queryKey: [queryKey, params],
     queryFn: () => api.list(params),
@@ -112,31 +134,42 @@ export default function CrudPage({
         }
       />
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
-        {searchable && (
-          <InputGroup style={{ maxWidth: 320 }}>
-            <InputGroup.Text>🔍</InputGroup.Text>
-            <Form.Control
-              placeholder={searchPlaceholder}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </InputGroup>
-        )}
-        {filters}
-      </div>
-
-      <DataTable
-        columns={cols}
-        rows={data?.data || []}
-        meta={data?.meta}
-        loading={isLoading}
-        error={error}
-        onPage={setPage}
-      />
+      <TablePanel
+        toolbar={
+          <>
+            {searchable && (
+              <InputGroup style={{ maxWidth: 320 }}>
+                <InputGroup.Text><Search size={15} /></InputGroup.Text>
+                <Form.Control
+                  placeholder={searchPlaceholder}
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </InputGroup>
+            )}
+            {filters}
+            {!isLoading && data?.meta?.total != null && (
+              <span className="mt-range-chip ms-auto">
+                {data.meta.total} record{data.meta.total === 1 ? '' : 's'}
+              </span>
+            )}
+          </>
+        }
+      >
+        <DataTable
+          columns={cols}
+          rows={data?.data || []}
+          meta={data?.meta}
+          loading={isLoading}
+          error={error}
+          onPage={setPage}
+          sort={sort}
+          onSort={toggleSort}
+        />
+      </TablePanel>
 
       {modal && (
         <CrudFormModal

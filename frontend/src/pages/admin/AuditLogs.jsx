@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Form, Row, Col, Badge } from 'react-bootstrap';
+import { Form, Row, Col } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
@@ -48,7 +48,7 @@ export default function AuditLogs() {
         columns={[
           { key: 'createdAt', header: 'When', render: (r) => formatDateTime(r.createdAt) },
           { key: 'user', header: 'User', render: (r) => r.user?.name || 'System' },
-          { key: 'action', header: 'Action', render: (r) => <Badge bg={ACTION_COLOR[r.action] || 'secondary'}>{r.action}</Badge> },
+          { key: 'action', header: 'Action', render: (r) => <span className={`mt-pill mt-pill-${ACTION_COLOR[r.action] || 'secondary'} text-uppercase`} style={{ fontSize: '0.7rem' }}>{r.action}</span> },
           { key: 'model', header: 'Entity', render: (r) => r.entity?.model || '—' },
           { key: 'description', header: 'Description', render: (r) => <span className="small">{r.description || '—'}</span> },
         ]}

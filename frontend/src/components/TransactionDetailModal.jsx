@@ -81,7 +81,7 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
 
             {doc.items && (
               <Table size="sm" bordered className="align-middle">
-                <thead className="table-light">
+                <thead>
                   <tr>
                     <th>Product</th>
                     <th>Qty</th>

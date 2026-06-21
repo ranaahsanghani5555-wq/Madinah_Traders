@@ -41,8 +41,9 @@ export default function Login() {
 
   return (
     <div className="mt-auth-wrap p-3">
-      <Card className="shadow-lg" style={{ width: 400, maxWidth: '100%' }}>
-        <Card.Body className="p-4">
+      <Card className="mt-auth-card" style={{ width: 410, maxWidth: '100%' }}>
+        <Card.Body className="p-4 p-md-5">
+          <div className="mt-auth-logo mb-3">🕌</div>
           <h4 className="mt-brand text-center mb-1">Madina Munawara Traders</h4>
           <p className="text-muted text-center small mb-4">Business Management System</p>
 

@@ -1,9 +1,14 @@
 import { Table, Pagination } from 'react-bootstrap';
-import { LoadingState, EmptyState, ErrorState } from './States.jsx';
+import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
+import { TableSkeleton, EmptyState, ErrorState } from './States.jsx';
+
+const isSortable = (c, onSort) =>
+  !!onSort && c.sortable !== false && c.key && !c.key.startsWith('_') && !c.key.includes('.');
 
 /**
- * columns: [{ key, header, render?(row), className?, width? }]
+ * columns: [{ key, header, render?(row), className?, width?, sortable?, sortKey? }]
  * meta: { page, pages, total }
+ * sort: current sort string ('name' | '-name'); onSort(field): toggle handler
  */
 export default function DataTable({
   columns,
@@ -14,22 +19,40 @@ export default function DataTable({
   onPage,
   emptyMessage,
   rowKey = '_id',
+  sort,
+  onSort,
 }) {
-  if (loading) return <LoadingState />;
+  if (loading) return <TableSkeleton columns={columns} />;
   if (error) return <ErrorState error={error} />;
-  if (!rows.length) return <EmptyState message={emptyMessage} />;
+  if (!rows.length) return <EmptyState message={emptyMessage || 'No records found'} hint="Try adjusting your search or filters." />;
 
   return (
     <>
-      <div className="table-responsive border rounded">
+      <div className="table-responsive">
         <Table hover className="mb-0 align-middle">
-          <thead className="table-light">
+          <thead>
             <tr>
-              {columns.map((c) => (
-                <th key={c.key} className={c.className} style={c.width ? { width: c.width } : undefined}>
-                  {c.header}
-                </th>
-              ))}
+              {columns.map((c) => {
+                const sortable = isSortable(c, onSort);
+                const field = c.sortKey || c.key;
+                const dir = sort === field ? 'asc' : sort === `-${field}` ? 'desc' : null;
+                return (
+                  <th key={c.key} className={c.className} style={c.width ? { width: c.width } : undefined}>
+                    {sortable ? (
+                      <button
+                        type="button"
+                        className={`mt-th-sort ${dir ? 'active' : ''}`}
+                        onClick={() => onSort(field)}
+                      >
+                        {c.header}
+                        {dir === 'asc' ? <ChevronUp size={13} /> : dir === 'desc' ? <ChevronDown size={13} /> : <ChevronsUpDown size={13} className="mt-th-idle" />}
+                      </button>
+                    ) : (
+                      c.header
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>

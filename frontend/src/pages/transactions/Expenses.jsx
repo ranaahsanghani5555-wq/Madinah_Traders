@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Form, InputGroup, Modal, Row, Col } from 'react-bootstrap';
+import { Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
@@ -110,7 +111,7 @@ export default function Expenses() {
         }
       />
       <InputGroup style={{ maxWidth: 280 }} className="mb-3">
-        <InputGroup.Text>🔍</InputGroup.Text>
+        <InputGroup.Text><Search size={15} /></InputGroup.Text>
         <Form.Control placeholder="Search expense no…" value={search} onChange={(e) => setSearch(e.target.value)} />
       </InputGroup>
 

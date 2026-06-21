@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Card, Form, Row, Col, Button, Nav } from 'react-bootstrap';
+import { Download } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -7,6 +8,7 @@ import DataTable from '../../components/DataTable.jsx';
 import { LoadingState } from '../../components/States.jsx';
 import { reportsApi } from '../../api/resources.js';
 import { formatMoney } from '../../utils/format.js';
+import { chartColors } from '../../utils/chartTheme.js';
 
 const TABS = [
   { key: 'sales', label: 'Sales', dated: true, csv: true },
@@ -71,6 +73,7 @@ export default function Reports() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const meta = TABS.find((t) => t.key === tab);
+  const chart = chartColors();
 
   const params = meta.dated ? { from: from || undefined, to: to || undefined } : {};
   const { data, isLoading } = useQuery({
@@ -109,8 +112,8 @@ export default function Reports() {
             )}
             {meta.csv && (
               <Col xs={12} md={3}>
-                <Button variant="outline-success" onClick={() => reportsApi.downloadCSV(tab, params)}>
-                  ⬇ Export CSV
+                <Button variant="outline-success" className="d-inline-flex align-items-center gap-1" onClick={() => reportsApi.downloadCSV(tab, params)}>
+                  <Download size={15} /> Export CSV
                 </Button>
               </Col>
             )}
@@ -128,14 +131,24 @@ export default function Reports() {
           {tab === 'expenses' && data?.byCategory && (
             <Card className="mb-3">
               <Card.Body>
-                <h6 className="text-muted">Expenses by category</h6>
+                <h6 className="fw-semibold mb-3">Expenses by category</h6>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={Object.entries(data.byCategory).map(([category, amount]) => ({ category, amount }))}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="category" fontSize={12} />
-                    <YAxis fontSize={12} />
-                    <Tooltip formatter={(v) => formatMoney(v)} />
-                    <Bar dataKey="amount" fill="#0f5132" />
+                    <defs>
+                      <linearGradient id="barExp" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#0d9b6c" />
+                        <stop offset="100%" stopColor="#047857" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
+                    <XAxis dataKey="category" fontSize={12} stroke={chart.axis} tickLine={false} axisLine={false} />
+                    <YAxis fontSize={12} stroke={chart.axis} tickLine={false} axisLine={false} width={48} />
+                    <Tooltip
+                      formatter={(v) => formatMoney(v)}
+                      cursor={{ fill: 'rgba(4,120,87,0.06)' }}
+                      contentStyle={chart.tooltip}
+                    />
+                    <Bar dataKey="amount" fill="url(#barExp)" radius={[6, 6, 0, 0]} maxBarSize={48} />
                   </BarChart>
                 </ResponsiveContainer>
               </Card.Body>

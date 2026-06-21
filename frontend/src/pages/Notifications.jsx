@@ -1,11 +1,17 @@
-import { Button, Card, Badge } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Inbox, CheckCircle2, AlertTriangle, Info, Bell } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import { LoadingState, EmptyState } from '../components/States.jsx';
 import { notificationsApi } from '../api/resources.js';
 import { formatDateTime } from '../utils/format.js';
 
-const ICON = { 'approval-request': '📥', 'approval-result': '✅', 'low-stock': '⚠️', system: 'ℹ️' };
+const META = {
+  'approval-request': { Icon: Inbox, tint: 'blue' },
+  'approval-result': { Icon: CheckCircle2, tint: 'emerald' },
+  'low-stock': { Icon: AlertTriangle, tint: 'amber' },
+  system: { Icon: Info, tint: 'slate' },
+};
 
 export default function Notifications() {
   const qc = useQueryClient();
@@ -36,29 +42,37 @@ export default function Notifications() {
       {isLoading ? (
         <LoadingState />
       ) : !data?.data?.length ? (
-        <EmptyState message="No notifications." icon="🔔" />
+        <Card>
+          <EmptyState message="No notifications" hint="You're all caught up." icon={<Bell size={20} />} />
+        </Card>
       ) : (
-        <div className="d-flex flex-column gap-2">
-          {data.data.map((n) => (
-            <Card key={n._id} className={n.isRead ? '' : 'border-success'}>
-              <Card.Body className="py-2 d-flex gap-3 align-items-start">
-                <span style={{ fontSize: 22 }}>{ICON[n.type] || 'ℹ️'}</span>
-                <div className="flex-grow-1">
-                  <div className="fw-semibold">
-                    {n.title} {!n.isRead && <Badge bg="success">new</Badge>}
+        <Card>
+          <div className="mt-card-pad d-flex flex-column">
+            {data.data.map((n) => {
+              const { Icon, tint } = META[n.type] || META.system;
+              return (
+                <div key={n._id} className={`mt-notif-row ${n.isRead ? '' : 'mt-unread'}`}>
+                  <span className={`mt-notif-chip mt-tint-${tint}`}>
+                    <Icon size={16} />
+                  </span>
+                  <div className="flex-grow-1 min-w-0">
+                    <div className="fw-semibold small d-flex align-items-center gap-2">
+                      {n.title}
+                      {!n.isRead && <span className="mt-pill mt-pill-success" style={{ fontSize: '0.62rem' }}>new</span>}
+                    </div>
+                    <div className="text-muted small">{n.message}</div>
+                    <div className="text-muted" style={{ fontSize: '0.72rem' }}>{formatDateTime(n.createdAt)}</div>
                   </div>
-                  <div className="text-muted small">{n.message}</div>
-                  <div className="text-muted" style={{ fontSize: '0.72rem' }}>{formatDateTime(n.createdAt)}</div>
+                  {!n.isRead && (
+                    <button type="button" className="mt-linkbtn" onClick={() => readMut.mutate(n._id)}>
+                      Mark read
+                    </button>
+                  )}
                 </div>
-                {!n.isRead && (
-                  <Button size="sm" variant="link" onClick={() => readMut.mutate(n._id)}>
-                    Mark read
-                  </Button>
-                )}
-              </Card.Body>
-            </Card>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+        </Card>
       )}
     </>
   );

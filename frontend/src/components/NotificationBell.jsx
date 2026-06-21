@@ -1,11 +1,17 @@
 import { Dropdown, Badge } from 'react-bootstrap';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { Bell, Inbox, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { notificationsApi } from '../api/resources.js';
 import { formatDateTime } from '../utils/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const ICON = { 'approval-request': '📥', 'approval-result': '✅', 'low-stock': '⚠️', system: 'ℹ️' };
+const ICON = {
+  'approval-request': Inbox,
+  'approval-result': CheckCircle2,
+  'low-stock': AlertTriangle,
+  system: Info,
+};
 
 export default function NotificationBell() {
   const qc = useQueryClient();
@@ -30,8 +36,8 @@ export default function NotificationBell() {
 
   return (
     <Dropdown align="end">
-      <Dropdown.Toggle variant="light" size="sm" id="notif-bell" className="position-relative">
-        🔔
+      <Dropdown.Toggle variant="outline-secondary" size="sm" id="notif-bell" className="position-relative d-flex align-items-center">
+        <Bell size={16} />
         {unread > 0 && (
           <Badge bg="danger" pill className="position-absolute top-0 start-100 translate-middle" style={{ fontSize: '0.6rem' }}>
             {unread}
@@ -52,13 +58,13 @@ export default function NotificationBell() {
         {(data?.data || []).map((n) => (
           <div
             key={n._id}
-            className={`px-3 py-2 small border-bottom cursor-pointer ${n.isRead ? '' : 'bg-light'}`}
+            className={`px-3 py-2 small border-bottom cursor-pointer ${n.isRead ? '' : 'mt-unread'}`}
             onClick={() => {
               if (!n.isRead) readMut.mutate(n._id);
             }}
           >
             <div className="d-flex gap-2">
-              <span>{ICON[n.type] || 'ℹ️'}</span>
+              <span className="mt-notif-ic">{(() => { const I = ICON[n.type] || Info; return <I size={16} />; })()}</span>
               <div className="flex-grow-1">
                 <div className="fw-semibold">{n.title}</div>
                 <div className="text-muted">{n.message}</div>

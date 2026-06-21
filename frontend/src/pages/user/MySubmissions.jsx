@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Badge, Form } from 'react-bootstrap';
+import { Button, Form } from 'react-bootstrap';
 import { useQueries } from '@tanstack/react-query';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
@@ -47,7 +47,7 @@ export default function MySubmissions() {
         onPage={() => {}}
         emptyMessage="You haven't submitted anything yet."
         columns={[
-          { key: '_model', header: 'Type', render: (r) => <Badge bg="secondary">{r._model}</Badge> },
+          { key: '_model', header: 'Type', render: (r) => <span className="mt-pill mt-pill-secondary">{r._model}</span> },
           { key: 'number', header: '#', render: (r) => r[TXN_REGISTRY[r._model].numberField] || String(r._id).slice(-6) },
           { key: 'amount', header: 'Amount', render: (r) => formatMoney(r.grandTotal ?? r.amount ?? 0) },
           { key: 'submittedAt', header: 'Submitted', render: (r) => formatDateTime(r.submittedAt || r.createdAt) },

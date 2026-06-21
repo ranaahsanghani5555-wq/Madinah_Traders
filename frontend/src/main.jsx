@@ -11,7 +11,12 @@ import { AuthProvider } from './context/AuthContext.jsx';
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 30_000 },
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 60_000, // 1 min: revisiting a page shows cached data instantly (no skeleton re-flash)
+      gcTime: 5 * 60_000, // keep unused data around for 5 min
+    },
   },
 });
 
@@ -21,7 +26,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <AuthProvider>
           <App />
-          <ToastContainer position="top-right" autoClose={3000} newestOnTop />
+          <ToastContainer position="top-right" autoClose={3000} newestOnTop theme="colored" />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

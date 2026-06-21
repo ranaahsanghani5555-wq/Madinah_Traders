@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Button, Form, Row, Col, Modal, InputGroup, Image, Badge } from 'react-bootstrap';
+import { Button, Form, Row, Col, Modal, InputGroup, Image } from 'react-bootstrap';
+import { Search, Package } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -163,9 +164,9 @@ function ProductModal({ show, product, categories, suppliers, onClose, onSaved }
                   </div>
                 ))}
                 {files.map((f) => (
-                  <Badge bg="info" key={f.name} className="align-self-center">
+                  <span className="mt-pill mt-pill-info align-self-center" key={f.name}>
                     {f.name}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </Col>
@@ -230,7 +231,7 @@ export default function Products() {
         }
       />
       <InputGroup style={{ maxWidth: 320 }} className="mb-3">
-        <InputGroup.Text>🔍</InputGroup.Text>
+        <InputGroup.Text><Search size={15} /></InputGroup.Text>
         <Form.Control
           placeholder="Search products…"
           value={search}
@@ -256,7 +257,7 @@ export default function Products() {
               r.images?.[0] ? (
                 <Image src={r.images[0]} width={36} height={36} rounded style={{ objectFit: 'cover' }} />
               ) : (
-                <span className="text-muted">📦</span>
+                <span className="text-muted d-inline-flex"><Package size={18} strokeWidth={1.5} /></span>
               ),
           },
           { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Button, Form, InputGroup } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import PageHeader from './PageHeader.jsx';
 import DataTable from './DataTable.jsx';
+import TablePanel from './TablePanel.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import TransactionFormModal from './TransactionFormModal.jsx';
 import TransactionDetailModal from './TransactionDetailModal.jsx';
@@ -17,11 +19,17 @@ export default function TransactionListPage({ cfg }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState('');
   const debounced = useDebounce(search);
   const [showForm, setShowForm] = useState(false);
   const [detailId, setDetailId] = useState(null);
 
-  const params = { page, limit: 15, search: debounced, status: status || undefined };
+  const toggleSort = (field) => {
+    setSort((cur) => (cur === field ? `-${field}` : cur === `-${field}` ? '' : field));
+    setPage(1);
+  };
+
+  const params = { page, limit: 15, search: debounced, status: status || undefined, ...(sort ? { sort } : {}) };
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: [cfg.modelName, 'list', params],
     queryFn: () => cfg.api.list(params),
@@ -32,6 +40,7 @@ export default function TransactionListPage({ cfg }) {
     {
       key: 'party',
       header: cfg.partyLabel,
+      sortable: false,
       render: (r) => r[cfg.partyKey]?.name || '—',
     },
     { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
@@ -65,28 +74,39 @@ export default function TransactionListPage({ cfg }) {
         }
       />
 
-      <div className="d-flex flex-wrap gap-2 mb-3">
-        <InputGroup style={{ maxWidth: 280 }}>
-          <InputGroup.Text>🔍</InputGroup.Text>
-          <Form.Control placeholder={`Search ${cfg.numberField}…`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        </InputGroup>
-        <Form.Select style={{ maxWidth: 180 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </Form.Select>
-      </div>
-
-      <DataTable
-        columns={baseColumns}
-        rows={data?.data || []}
-        meta={data?.meta}
-        loading={isLoading}
-        error={error}
-        onPage={setPage}
-        emptyMessage={`No ${cfg.title.toLowerCase()} yet.`}
-      />
+      <TablePanel
+        toolbar={
+          <>
+            <InputGroup style={{ maxWidth: 280 }}>
+              <InputGroup.Text><Search size={15} /></InputGroup.Text>
+              <Form.Control placeholder={`Search ${cfg.numberField}…`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+            </InputGroup>
+            <Form.Select style={{ maxWidth: 180 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </Form.Select>
+            {!isLoading && data?.meta?.total != null && (
+              <span className="mt-range-chip ms-auto">
+                {data.meta.total} record{data.meta.total === 1 ? '' : 's'}
+              </span>
+            )}
+          </>
+        }
+      >
+        <DataTable
+          columns={baseColumns}
+          rows={data?.data || []}
+          meta={data?.meta}
+          loading={isLoading}
+          error={error}
+          onPage={setPage}
+          sort={sort}
+          onSort={toggleSort}
+          emptyMessage={`No ${cfg.title.toLowerCase()} yet.`}
+        />
+      </TablePanel>
 
       {showForm && (
         <TransactionFormModal

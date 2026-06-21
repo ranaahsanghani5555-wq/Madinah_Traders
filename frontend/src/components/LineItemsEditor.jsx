@@ -27,7 +27,7 @@ export default function LineItemsEditor({ value = [], onChange, products = [], p
   return (
     <div>
       <Table size="sm" bordered className="mb-2 align-middle">
-        <thead className="table-light">
+        <thead>
           <tr>
             <th style={{ width: '38%' }}>Product</th>
             <th>Qty</th>

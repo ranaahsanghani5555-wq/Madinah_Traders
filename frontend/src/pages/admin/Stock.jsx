@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button, Form, InputGroup, Offcanvas, Modal, Row, Col } from 'react-bootstrap';
+import { Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -120,6 +121,7 @@ export default function Stock() {
   const debounced = useDebounce(search);
   const [drawer, setDrawer] = useState(null);
   const [adjust, setAdjust] = useState(null);
+  const [sort, setSort] = useState('');
 
   const params = { search: debounced, low: low ? 'true' : undefined };
   const { data, isLoading, error } = useQuery({
@@ -127,12 +129,29 @@ export default function Stock() {
     queryFn: () => stockApi.list(params),
   });
 
+  const toggleSort = (field) =>
+    setSort((cur) => (cur === field ? `-${field}` : cur === `-${field}` ? '' : field));
+
+  // Stock is returned unpaginated, so sort client-side for an instant response.
+  const rows = useMemo(() => {
+    const list = data?.data || [];
+    if (!sort) return list;
+    const dir = sort.startsWith('-') ? -1 : 1;
+    const field = sort.replace(/^-/, '');
+    return [...list].sort((a, b) => {
+      const av = a[field];
+      const bv = b[field];
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+      return String(av ?? '').localeCompare(String(bv ?? '')) * dir;
+    });
+  }, [data, sort]);
+
   return (
     <>
       <PageHeader title="Stock / Inventory" subtitle="Live stock levels (ledger-backed)" />
       <div className="d-flex flex-wrap gap-3 mb-3 align-items-center">
         <InputGroup style={{ maxWidth: 320 }}>
-          <InputGroup.Text>🔍</InputGroup.Text>
+          <InputGroup.Text><Search size={15} /></InputGroup.Text>
           <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
         </InputGroup>
         <Form.Check type="switch" label="Low stock only" checked={low} onChange={(e) => setLow(e.target.checked)} />
@@ -141,13 +160,15 @@ export default function Stock() {
       <DataTable
         loading={isLoading}
         error={error}
-        rows={data?.data || []}
+        rows={rows}
         meta={data?.meta}
         onPage={() => {}}
+        sort={sort}
+        onSort={toggleSort}
         columns={[
           { key: 'name', header: 'Product', render: (r) => <strong>{r.name}</strong> },
           { key: 'sku', header: 'SKU' },
-          { key: 'category', header: 'Category', render: (r) => r.category?.name || '—' },
+          { key: 'category', header: 'Category', sortable: false, render: (r) => r.category?.name || '—' },
           { key: 'unit', header: 'Unit' },
           {
             key: 'currentStock',
@@ -162,12 +183,16 @@ export default function Stock() {
           {
             key: 'status',
             header: 'Status',
-            render: (r) =>
-              r.currentStock <= r.lowStockThreshold ? (
-                <StatusBadge value={r.currentStock === 0 ? 'unpaid' : 'partial'} />
-              ) : (
-                <StatusBadge value="approved" />
-              ),
+            sortable: false,
+            render: (r) => {
+              const state =
+                r.currentStock === 0
+                  ? 'Out of stock'
+                  : r.currentStock <= r.lowStockThreshold
+                    ? 'Low'
+                    : 'In stock';
+              return <StatusBadge value={state} />;
+            },
           },
           {
             key: '_actions',
