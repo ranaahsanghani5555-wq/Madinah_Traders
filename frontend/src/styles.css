@@ -130,6 +130,14 @@
   --bs-form-control-disabled-bg: var(--mt-surface-2);
 }
 
+/* Always reserve the vertical scrollbar gutter so it can't toggle on/off as
+   content height changes (e.g. count-up animations crossing the viewport
+   edge). Without this the appearing/disappearing scrollbar reflows width and
+   makes the dashboard charts re-measure, causing visible up/down jitter. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--bs-body-font-family);
   background: var(--mt-bg);
@@ -559,6 +567,11 @@ body {
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--mt-text);
+  /* Stable digit width + no wrap so count-up animations never change the
+     cell's size frame-to-frame (prevents layout reflow during animation). */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-height: 1.71rem; /* font-size * line-height — reserves the row height */
 }
 .mt-stat-hint {
   display: inline-flex;
