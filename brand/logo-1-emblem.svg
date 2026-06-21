@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380">
+  <defs>
+    <linearGradient id="g1steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c5a8c"/>
+      <stop offset="1" stop-color="#16314f"/>
+    </linearGradient>
+  </defs>
+  <!-- Hexagon shield -->
+  <polygon points="210,28 360,112 360,268 210,352 60,268 60,112"
+           fill="url(#g1steel)" stroke="#0f2236" stroke-width="6"/>
+  <polygon points="210,52 338,124 338,256 210,328 82,256 82,124"
+           fill="none" stroke="#9fc3e6" stroke-width="3" opacity="0.55"/>
+  <!-- Crossed wrenches behind -->
+  <g stroke="#e9b949" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.95">
+    <path d="M126,140 L286,250"/>
+    <path d="M286,140 L126,250"/>
+  </g>
+  <g fill="#e9b949">
+    <circle cx="126" cy="140" r="16"/><circle cx="286" cy="140" r="16"/>
+    <circle cx="126" cy="250" r="16"/><circle cx="286" cy="250" r="16"/>
+    <circle cx="126" cy="140" r="7" fill="#16314f"/><circle cx="286" cy="140" r="7" fill="#16314f"/>
+    <circle cx="126" cy="250" r="7" fill="#16314f"/><circle cx="286" cy="250" r="7" fill="#16314f"/>
+  </g>
+  <!-- Hydraulic cylinder (horizontal) -->
+  <g transform="translate(210,196)">
+    <rect x="-86" y="-26" width="96" height="52" rx="8" fill="#dfe8f1" stroke="#0f2236" stroke-width="5"/>
+    <rect x="-72" y="-26" width="6" height="52" fill="#9fb6cc"/>
+    <rect x="10" y="-9" width="44" height="18" fill="#b9c8d8" stroke="#0f2236" stroke-width="5"/>
+    <circle cx="74" cy="0" r="16" fill="#dfe8f1" stroke="#0f2236" stroke-width="5"/>
+    <circle cx="74" cy="0" r="6" fill="#16314f"/>
+    <circle cx="-86" cy="0" r="6" fill="#16314f"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="210" y="312" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="30" fill="#ffffff" letter-spacing="1">MADINA MUNAWARA</text>
+  <text x="210" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="17" fill="#e9b949" letter-spacing="9">T R A D E R S</text>
+</svg>

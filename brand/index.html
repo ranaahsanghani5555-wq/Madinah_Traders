@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Madina Munawara Traders — Logo Drafts</title>
+<style>
+  :root { font-family: Inter, system-ui, Arial, sans-serif; }
+  body { margin:0; background:#eef1f3; color:#1c1d21; }
+  header { padding:28px 24px 8px; }
+  h1 { margin:0; font-size:22px; }
+  p.sub { margin:4px 0 0; color:#6b7280; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px; padding:20px 24px 60px; }
+  .card { background:#fff; border:1px solid #e2e5e8; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px -8px rgba(0,0,0,.15); }
+  .tag { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid #eef1f3; }
+  .tag b { font-size:14px; } .tag span { font-size:12px; color:#6b7280; }
+  .panes { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:grid; place-items:center; padding:26px 16px; min-height:170px; }
+  .light { background:#ffffff; }
+  .dark  { background:#0e1420; }
+  .pane img { max-width:100%; max-height:150px; }
+  footer { padding:0 24px 40px; color:#6b7280; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Madina Munawara Traders — Logo Drafts</h1>
+  <p class="sub">8 concepts · each shown on white and dark · all are editable vector SVGs. Tell me which number(s) to refine.</p>
+</header>
+<div class="grid" id="grid"></div>
+<footer>Files live in <code>/brand/</code>. Once you pick one, I'll polish it, build a full lockup (icon + horizontal + monogram), and wire it into the app's login &amp; sidebar.</footer>
+<script>
+  const items = [
+    ["logo-1-emblem.svg","Draft 1 — Hexagon emblem","Hydraulic cylinder + crossed wrenches · steel & amber"],
+    ["logo-2-cylinder-wordmark.svg","Draft 2 — Cylinder wordmark","Hydraulic piston icon + wordmark · brand emerald"],
+    ["logo-3-excavator-badge.svg","Draft 3 — Excavator badge","Shield + excavator · amber/charcoal machinery"],
+    ["logo-4-gear-monogram.svg","Draft 4 — Gear monogram","MMT in a cog · industrial steel"],
+    ["logo-5-agri-wheat.svg","Draft 5 — Agri wheat emblem","Tractor + wheat wreath · green & gold"],
+    ["logo-6-minimal-piston-m.svg","Draft 6 — Minimal piston ‘M’","Clean geometric mark · matches the app UI"],
+    ["logo-7-roundel-stamp.svg","Draft 7 — Circular stamp","Wrench + cylinder roundel · ring text"],
+    ["logo-8-truck-wrench.svg","Draft 8 — Truck & wrench","Heavy vehicle + wrench · amber/charcoal"],
+  ];
+  const grid = document.getElementById('grid');
+  for (const [file,title,desc] of items) {
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="card">
+        <div class="tag"><b>${title}</b><span>${desc}</span></div>
+        <div class="panes">
+          <div class="pane light"><img src="${file}" alt="${title}"></div>
+          <div class="pane dark"><img src="${file}" alt="${title}"></div>
+        </div>
+      </div>`);
+  }
+</script>
+</body>
+</html>
