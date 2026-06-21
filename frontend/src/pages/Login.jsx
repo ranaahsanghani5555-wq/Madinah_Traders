@@ -52,8 +52,7 @@ export default function Login() {
             style={{ borderRadius: 18 }}
           />
           <h4 className="mt-brand text-center mb-1">Madina Munawara Traders</h4>
-          <p className="text-muted text-center small mb-1">Kabuta · Machinery · Spares</p>
-          <p className="text-muted text-center small mb-4" style={{ fontSize: '0.78rem' }}>Business Management System</p>
+          <p className="text-muted text-center small mb-4">Kabuta · Machinery · Spares</p>
 
           {serverError && (
             <Alert variant="danger" className="py-2">
