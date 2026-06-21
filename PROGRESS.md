@@ -181,6 +181,26 @@ Living checklist. Update after every phase.
   write paths 201 (payment/expense/contact/service create) + settings PATCH 200; created
   contact appears under paginated list.
 
+## Phase 12 — "Fancy" polish (elevated minimal) ✅
+Kept the minimal/Linear base; layered a depth + motion + accent system on top,
+all theme-token driven so light and dark both get it.
+- [x] **Depth system:** new layered shadow tokens (`--mt-shadow-md/hover`), richer card
+      shadows, gentle hover-lift on dashboard panels; bumped radii (12px/9px)
+- [x] **Motion:** staggered rise-in for stat cells & dashboard columns, animated login
+      glow blobs, button hover-lift; all gated behind `prefers-reduced-motion`
+- [x] **Accents:** gradient tokens (`--mt-accent-grad`, `--mt-hero-grad`, `--mt-ring`,
+      `--mt-sheen`); gradient accent buttons w/ glow, gradient avatars, sidebar active
+      item gets an accent bar + glow, connected stat-strip gets a top accent line, hero
+      stat figure uses gradient text
+- [x] **Dashboard hero:** `hero` prop on PageHeader paints a soft `--mt-hero-grad` band
+      behind the admin & user dashboard headers
+- [x] **Login:** multi-radial colour mesh + animated glow blobs + glass card + gradient logo
+- [x] **Tables:** row-hover left accent bar; **pills:** subtle top sheen; **topbar:** frosted
+      (existing blur) + soft depth shadow
+- **Verified:** lint + build clean; HMR applied cleanly; reduced-motion guard in place.
+  (Sticky table headers were intentionally dropped — they'd stick to the window behind the
+  translucent topbar since the table container isn't height-constrained.)
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

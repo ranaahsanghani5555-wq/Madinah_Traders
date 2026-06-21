@@ -61,6 +61,7 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader
+        hero
         title="Admin Dashboard"
         subtitle={`Welcome back, ${user?.name}`}
         actions={

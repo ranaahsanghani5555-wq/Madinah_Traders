@@ -50,7 +50,7 @@ export default function UserDashboard() {
 
   return (
     <>
-      <PageHeader title="My Dashboard" subtitle={`Welcome, ${user?.name}`} />
+      <PageHeader hero title="My Dashboard" subtitle={`Welcome, ${user?.name}`} />
 
       <div className="mt-stat-strip" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
         <Stat label="My Sales (month)" value={<CountUp value={data?.mySalesMonth?.total} format={money} />} hint={`${data?.mySalesMonth?.count || 0} approved`} />

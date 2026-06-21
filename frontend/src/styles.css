@@ -36,11 +36,19 @@
   --mt-red-soft: rgba(185, 28, 28, 0.1);
   --mt-slate-soft: #eef0f2;
 
-  /* Effects — crisp, minimal */
+  /* Effects — layered depth, still restrained */
   --mt-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --mt-shadow-md: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px -4px rgba(16, 24, 40, 0.1);
+  --mt-shadow-hover: 0 2px 6px -1px rgba(16, 24, 40, 0.08), 0 18px 36px -14px rgba(16, 24, 40, 0.22);
   --mt-shadow-lg: 0 12px 32px -12px rgba(16, 24, 40, 0.18);
-  --mt-radius: 10px;
-  --mt-radius-sm: 8px;
+  --mt-radius: 12px;
+  --mt-radius-sm: 9px;
+
+  /* Gradients & rings — the "fancy" layer, derived from the accent */
+  --mt-accent-grad: linear-gradient(135deg, #0a9466 0%, var(--mt-accent) 55%, var(--mt-accent-strong) 100%);
+  --mt-hero-grad: radial-gradient(820px 280px at 6% -60%, rgba(var(--mt-accent-rgb), 0.12), transparent 62%);
+  --mt-ring: 0 0 0 3px rgba(var(--mt-accent-rgb), 0.15);
+  --mt-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
 }
 
 /* ---- Dark palette: override only the source --mt-* vars; every component
@@ -74,7 +82,14 @@
   --mt-slate-soft: rgba(148, 163, 184, 0.14);
 
   --mt-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --mt-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px -10px rgba(0, 0, 0, 0.55);
+  --mt-shadow-hover: 0 2px 8px -2px rgba(0, 0, 0, 0.5), 0 24px 48px -16px rgba(0, 0, 0, 0.7);
   --mt-shadow-lg: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+
+  --mt-accent-grad: linear-gradient(135deg, #10b981 0%, var(--mt-accent) 55%, var(--mt-accent-strong) 100%);
+  --mt-hero-grad: radial-gradient(820px 280px at 6% -60%, rgba(var(--mt-accent-rgb), 0.18), transparent 62%);
+  --mt-ring: 0 0 0 3px rgba(var(--mt-accent-rgb), 0.22);
+  --mt-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
 }
 
 /* ---- Bootstrap variable mapping (applies to both themes) ---- */
@@ -173,6 +188,20 @@ body {
   background: var(--mt-accent-soft);
   color: var(--mt-accent-strong);
   font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(var(--mt-accent-rgb), 0.12);
+}
+/* Left accent bar with a soft glow on the active item */
+.mt-sidebar .nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  border-radius: 0 3px 3px 0;
+  background: var(--mt-accent-grad);
+  box-shadow: 0 0 10px rgba(var(--mt-accent-rgb), 0.55);
 }
 .mt-sidebar .nav-link.active svg {
   color: var(--mt-accent);
@@ -463,10 +492,18 @@ body {
   background: var(--mt-surface);
   border: 1px solid var(--mt-border);
   border-radius: var(--mt-radius);
-  box-shadow: var(--mt-shadow);
+  box-shadow: var(--mt-shadow-md);
 }
 .card .card-body {
   padding: 1.1rem 1.2rem;
+}
+/* Dashboard panels (h-100 cards) gain a gentle hover lift */
+.card.h-100 {
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card.h-100:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mt-shadow-hover);
 }
 
 /* KPI cards */
@@ -904,8 +941,19 @@ button:focus-visible,
   --bs-btn-active-bg: var(--mt-accent-strong);
   --bs-btn-color: #ffffff;
   --bs-btn-hover-color: #ffffff;
-  box-shadow: var(--mt-shadow);
+  background-image: var(--mt-accent-grad);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12), 0 6px 16px -8px rgba(var(--mt-accent-rgb), 0.55);
 }
+.btn-success:hover,
+.btn-primary:hover {
+  background-image: var(--mt-accent-grad);
+  filter: brightness(1.04);
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.14), 0 10px 22px -8px rgba(var(--mt-accent-rgb), 0.6);
+  transform: translateY(-1px);
+}
+.btn-success:active,
+.btn-primary:active { transform: translateY(0); }
 .btn-outline-secondary {
   --bs-btn-color: var(--mt-muted);
   --bs-btn-border-color: var(--mt-border-strong);
@@ -1007,27 +1055,157 @@ button:focus-visible,
   min-height: 100vh;
   display: grid;
   place-items: center;
+  position: relative;
+  overflow: hidden;
+  /* Layered colour mesh — the one place we let the accent breathe */
   background:
-    radial-gradient(700px 400px at 50% -5%, rgba(var(--mt-accent-rgb), 0.06), transparent 60%),
+    radial-gradient(620px 420px at 12% 8%, rgba(var(--mt-accent-rgb), 0.16), transparent 60%),
+    radial-gradient(560px 380px at 88% 92%, rgba(56, 189, 248, 0.12), transparent 62%),
+    radial-gradient(700px 460px at 50% -10%, rgba(var(--mt-accent-rgb), 0.1), transparent 60%),
     var(--mt-bg);
 }
+/* Soft animated glow blobs behind the card */
+.mt-auth-wrap::before,
+.mt-auth-wrap::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.5;
+  z-index: 0;
+  animation: mtFloat 14s ease-in-out infinite;
+}
+.mt-auth-wrap::before {
+  width: 360px; height: 360px;
+  background: rgba(var(--mt-accent-rgb), 0.5);
+  top: -80px; left: -60px;
+}
+.mt-auth-wrap::after {
+  width: 320px; height: 320px;
+  background: rgba(56, 189, 248, 0.4);
+  bottom: -90px; right: -50px;
+  animation-delay: -7s;
+}
 .mt-auth-card {
+  position: relative;
+  z-index: 1;
   background: var(--mt-surface);
   border: 1px solid var(--mt-border);
-  border-radius: 16px;
-  box-shadow: var(--mt-shadow-lg);
+  border-radius: 18px;
+  box-shadow: var(--mt-shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(6px);
 }
 .mt-auth-logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   margin: 0 auto;
-  background: var(--mt-accent);
+  background: var(--mt-accent-grad);
   color: #fff;
-  box-shadow: var(--mt-shadow);
+  box-shadow: 0 8px 22px -8px rgba(var(--mt-accent-rgb), 0.7);
+}
+@keyframes mtFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -18px) scale(1.08); }
+}
+
+/* ============================================================
+   Phase 12 — "Fancy" polish layer (depth · motion · accents)
+   Built on top of the minimal base; everything is theme-token
+   driven so light + dark both get the treatment.
+   ============================================================ */
+
+/* --- Entrance motion: rise + fade, staggered --- */
+@keyframes mtRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.mt-stat-strip { position: relative; box-shadow: var(--mt-shadow-md); }
+/* thin accent line across the top of the connected stat strip */
+.mt-stat-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(var(--mt-accent-rgb), 0.55), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+/* stagger the stat cells in on mount */
+.mt-stat-strip .mt-stat { animation: mtRise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.mt-stat-strip .mt-stat:nth-child(1) { animation-delay: 0.02s; }
+.mt-stat-strip .mt-stat:nth-child(2) { animation-delay: 0.06s; }
+.mt-stat-strip .mt-stat:nth-child(3) { animation-delay: 0.10s; }
+.mt-stat-strip .mt-stat:nth-child(4) { animation-delay: 0.14s; }
+.mt-stat-strip .mt-stat:nth-child(5) { animation-delay: 0.18s; }
+.mt-stat-strip .mt-stat:nth-child(6) { animation-delay: 0.22s; }
+
+/* stagger dashboard panel cards (the two Row.g-3 blocks) */
+.row.g-3 > [class*='col-'] { animation: mtRise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.row.g-3 > [class*='col-']:nth-child(2) { animation-delay: 0.06s; }
+.row.g-3 > [class*='col-']:nth-child(3) { animation-delay: 0.12s; }
+.row.g-3 > [class*='col-']:nth-child(4) { animation-delay: 0.18s; }
+
+/* hover sheen + accent on the first stat figure of a strip */
+.mt-stat-strip .mt-stat:first-child .mt-stat-value {
+  background: var(--mt-accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* --- Hero header band (dashboards) --- */
+.mt-hero {
+  position: relative;
+  margin: -1rem -1rem 0;
+  padding: 1.4rem 1rem 0.2rem;
+  border-radius: var(--mt-radius);
+  background: var(--mt-hero-grad);
+}
+
+/* --- Frosted topbar gets a touch more depth --- */
+.mt-topbar {
+  box-shadow: 0 1px 0 var(--mt-border), 0 6px 20px -16px rgba(16, 24, 40, 0.5);
+}
+
+/* --- Tables: row hover accent bar --- */
+.table > tbody tr {
+  position: relative;
+}
+.table > tbody tr td:first-child {
+  box-shadow: inset 0 0 0 0 var(--mt-accent);
+  transition: box-shadow 0.14s ease;
+}
+.table > tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 0 var(--mt-accent);
+}
+
+/* --- Pills: subtle top sheen for a tactile feel --- */
+.mt-pill {
+  position: relative;
+  background-image: var(--mt-sheen);
+}
+
+/* --- Avatars: gradient fill --- */
+.mt-avatar {
+  background: var(--mt-accent-grad) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px -4px rgba(var(--mt-accent-rgb), 0.5);
+}
+
+/* --- Respect reduced-motion: kill all the entrance/float animation --- */
+@media (prefers-reduced-motion: reduce) {
+  .mt-stat-strip .mt-stat,
+  .row.g-3 > [class*='col-'],
+  .mt-auth-wrap::before,
+  .mt-auth-wrap::after,
+  .card.h-100 {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Scrollbars */
