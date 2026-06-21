@@ -792,14 +792,21 @@ button:focus-visible,
   font-weight: 600;
   letter-spacing: 0.04em;
   border-bottom: 1px solid var(--mt-border);
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding: 0.7rem 0.9rem;
 }
 .table > tbody td {
   border-color: var(--mt-border);
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding: 0.7rem 0.9rem;
   vertical-align: middle;
+}
+/* Inset the outer columns so content/buttons clear the card edge */
+.table > thead th:first-child,
+.table > tbody td:first-child {
+  padding-left: 1.25rem;
+}
+.table > thead th:last-child,
+.table > tbody td:last-child {
+  padding-right: 1.25rem;
 }
 /* sortable header button */
 .mt-th-sort {
