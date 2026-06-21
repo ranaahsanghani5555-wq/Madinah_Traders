@@ -24,6 +24,7 @@ import {
   Settings,
   FolderKanban,
   BookText,
+  Undo2,
 } from 'lucide-react';
 
 export const adminNav = [
@@ -62,6 +63,7 @@ export const adminNav = [
       { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard },
       { to: '/admin/expenses', label: 'Expenses', icon: ReceiptText },
+      { to: '/admin/returns', label: 'Returns', icon: Undo2 },
       { to: '/admin/services', label: 'Services', icon: Wrench },
     ],
   },

@@ -12,6 +12,7 @@ import distributionRoutes from './distributionRoutes.js';
 import orderRoutes from './orderRoutes.js';
 import paymentRoutes from './paymentRoutes.js';
 import expenseRoutes from './expenseRoutes.js';
+import returnRoutes from './returnRoutes.js';
 import approvalRoutes from './approvalRoutes.js';
 import attendanceRoutes from './attendanceRoutes.js';
 import serviceRoutes from './serviceRoutes.js';
@@ -45,6 +46,7 @@ apiRouter.use('/distributions', distributionRoutes);
 apiRouter.use('/orders', orderRoutes);
 apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/expenses', expenseRoutes);
+apiRouter.use('/returns', returnRoutes);
 apiRouter.use('/approvals', approvalRoutes);
 
 // Phase 5 — attendance

@@ -29,6 +29,7 @@ const Services = lazy(() => import('./pages/admin/Services.jsx'));
 const Contacts = lazy(() => import('./pages/admin/Contacts.jsx'));
 const Reports = lazy(() => import('./pages/admin/Reports.jsx'));
 const Statements = lazy(() => import('./pages/admin/Statements.jsx'));
+const Returns = lazy(() => import('./pages/admin/Returns.jsx'));
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 const AuditLogs = lazy(() => import('./pages/admin/AuditLogs.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="orders" element={<Orders />} />
           <Route path="payments" element={<Payments />} />
           <Route path="expenses" element={<Expenses />} />
+          <Route path="returns" element={<Returns />} />
           <Route path="services" element={<Services />} />
           <Route path="approvals" element={<Approvals />} />
           <Route path="reports" element={<Reports />} />

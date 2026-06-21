@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import StatusBadge from './StatusBadge.jsx';
 import { LoadingState } from './States.jsx';
 import PrintableInvoice from './PrintableInvoice.jsx';
+import ReturnModal from './ReturnModal.jsx';
 import { approvalsApi, settingsApi } from '../api/resources.js';
 import { apiError } from '../api/client.js';
 import { formatMoney, formatDate } from '../utils/format.js';
@@ -18,6 +19,9 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
   const qc = useQueryClient();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
+  const [returning, setReturning] = useState(false);
+
+  const RETURNABLE = modelName === 'Sale' || modelName === 'Purchase';
 
   const { data: doc, isLoading } = useQuery({
     queryKey: [modelName, id],
@@ -181,6 +185,11 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
             <Printer size={15} /> Print
           </Button>
         )}
+        {isAdmin && RETURNABLE && doc?.status === 'approved' && (
+          <Button variant="outline-danger" onClick={() => setReturning(true)}>
+            Return
+          </Button>
+        )}
         {isAdmin && doc?.status === 'pending' && (
           <>
             {!rejecting ? (
@@ -204,6 +213,15 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
     </Modal>
     {doc && PRINTABLE.has(modelName) && (
       <PrintableInvoice doc={doc} party={party} business={business} modelName={modelName} numberField={numberField} />
+    )}
+    {returning && (
+      <ReturnModal
+        show
+        sourceModel={modelName}
+        doc={doc}
+        onClose={() => setReturning(false)}
+        onDone={() => { setReturning(false); refreshAll(); onClose(); }}
+      />
     )}
     </>
   );

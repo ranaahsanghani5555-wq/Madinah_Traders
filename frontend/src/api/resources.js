@@ -31,6 +31,11 @@ export const ordersExtra = {
 
 export const servicesApi = resource('services');
 
+export const returnsApi = {
+  list: (params = {}) => api.get('/returns', { params }).then((r) => r.data),
+  create: (payload) => api.post('/returns', payload).then((r) => r.data.data),
+};
+
 export const contactsApi = {
   list: (params = {}) => api.get('/contacts', { params }).then((r) => r.data),
   create: (payload) => api.post('/contacts', payload).then((r) => r.data.data),
