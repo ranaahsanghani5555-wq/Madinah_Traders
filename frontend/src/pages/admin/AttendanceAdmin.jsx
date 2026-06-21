@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Form, Row, Col, Button, Modal } from 'react-bootstrap';
+import { Plus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
@@ -82,7 +83,11 @@ export default function AttendanceAdmin() {
       <PageHeader
         title="Attendance"
         subtitle="Daily attendance grid"
-        actions={<Button variant="success" onClick={() => setShowMark(true)}>+ Mark / Edit</Button>}
+        actions={
+          <Button variant="success" className="d-inline-flex align-items-center gap-1" onClick={() => setShowMark(true)}>
+            <Plus size={16} /> Mark / Edit
+          </Button>
+        }
       />
       <Row className="g-2 mb-3" style={{ maxWidth: 560 }}>
         <Col xs={6}>

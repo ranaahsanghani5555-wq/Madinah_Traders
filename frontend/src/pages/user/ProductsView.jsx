@@ -38,7 +38,7 @@ export default function ProductsView() {
                 {p.images?.[0] ? (
                   <Image src={p.images[0]} style={{ height: 120, objectFit: 'cover' }} />
                 ) : (
-                  <div className="bg-light d-flex align-items-center justify-content-center text-muted" style={{ height: 120 }}>
+                  <div className="d-flex align-items-center justify-content-center text-muted" style={{ height: 120, background: 'var(--mt-surface-2)' }}>
                     <Package size={32} strokeWidth={1.5} />
                   </div>
                 )}
@@ -47,7 +47,7 @@ export default function ProductsView() {
                     {p.name}
                   </div>
                   <div className="text-muted small">{p.sku}</div>
-                  <div className="fw-bold text-success">{formatMoney(p.salePrice)}</div>
+                  <div className="fw-bold mt-text-emerald">{formatMoney(p.salePrice)}</div>
                   <span className={`mt-pill ${p.currentStock === 0 ? 'mt-pill-danger' : p.currentStock <= p.lowStockThreshold ? 'mt-pill-warning' : 'mt-pill-success'}`}>
                     {p.currentStock} {p.unit}
                   </span>

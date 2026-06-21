@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
+import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { expensesApi, approvalsApi } from '../../api/resources.js';
@@ -80,10 +81,11 @@ export default function Expenses() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
   const debounced = useDebounce(search);
   const [showForm, setShowForm] = useState(false);
 
-  const params = { page, limit: 15, search: debounced };
+  const params = { page, limit: 15, search: debounced, ...(status ? { status } : {}) };
   const { data, isLoading, error } = useQuery({
     queryKey: ['Expense', 'list', params],
     queryFn: () => expensesApi.list(params),
@@ -110,54 +112,75 @@ export default function Expenses() {
           </Button>
         }
       />
-      <InputGroup style={{ maxWidth: 280 }} className="mb-3">
-        <InputGroup.Text><Search size={15} /></InputGroup.Text>
-        <Form.Control placeholder="Search expense no…" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </InputGroup>
-
-      <DataTable
-        loading={isLoading}
-        error={error}
-        rows={data?.data || []}
-        meta={data?.meta}
-        onPage={setPage}
-        emptyMessage="No expenses yet."
-        columns={[
-          { key: 'expenseNo', header: '#', render: (r) => <strong>{r.expenseNo}</strong> },
-          { key: 'category', header: 'Category' },
-          { key: 'amount', header: 'Amount', render: (r) => formatMoney(r.amount) },
-          { key: 'method', header: 'Method' },
-          { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
-          { key: 'status', header: 'Status', render: (r) => <StatusBadge value={r.status} /> },
-          ...(isAdmin
-            ? [
-                {
-                  key: '_act',
-                  header: '',
-                  className: 'text-end',
-                  render: (r) =>
-                    r.status === 'pending' ? (
-                      <div className="d-flex gap-1 justify-content-end">
-                        <Button size="sm" variant="outline-success" onClick={() => act.mutate({ action: 'approve', id: r._id })}>
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline-danger"
-                          onClick={() => {
-                            const reason = window.prompt('Rejection reason?');
-                            if (reason) act.mutate({ action: 'reject', id: r._id, reason });
-                          }}
-                        >
-                          Reject
-                        </Button>
-                      </div>
-                    ) : null,
-                },
-              ]
-            : []),
-        ]}
-      />
+      <TablePanel
+        toolbar={
+          <>
+            <InputGroup style={{ maxWidth: 280 }}>
+              <InputGroup.Text><Search size={15} /></InputGroup.Text>
+              <Form.Control placeholder="Search expense no…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+            </InputGroup>
+            <Form.Select
+              style={{ maxWidth: 150 }}
+              value={status}
+              onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+            >
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </Form.Select>
+            {!isLoading && data?.meta?.total != null && (
+              <span className="mt-range-chip ms-auto">
+                {data.meta.total} record{data.meta.total === 1 ? '' : 's'}
+              </span>
+            )}
+          </>
+        }
+      >
+        <DataTable
+          loading={isLoading}
+          error={error}
+          rows={data?.data || []}
+          meta={data?.meta}
+          onPage={setPage}
+          emptyMessage="No expenses yet."
+          columns={[
+            { key: 'expenseNo', header: '#', render: (r) => <strong>{r.expenseNo}</strong> },
+            { key: 'category', header: 'Category' },
+            { key: 'amount', header: 'Amount', render: (r) => formatMoney(r.amount) },
+            { key: 'method', header: 'Method' },
+            { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
+            { key: 'status', header: 'Status', render: (r) => <StatusBadge value={r.status} /> },
+            ...(isAdmin
+              ? [
+                  {
+                    key: '_act',
+                    header: '',
+                    className: 'text-end',
+                    render: (r) =>
+                      r.status === 'pending' ? (
+                        <div className="d-flex gap-1 justify-content-end">
+                          <Button size="sm" variant="outline-success" onClick={() => act.mutate({ action: 'approve', id: r._id })}>
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline-danger"
+                            onClick={() => {
+                              const reason = window.prompt('Rejection reason?');
+                              if (reason) act.mutate({ action: 'reject', id: r._id, reason });
+                            }}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      ) : null,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </TablePanel>
 
       {showForm && (
         <ExpenseForm show onClose={() => setShowForm(false)} onSaved={() => { setShowForm(false); qc.invalidateQueries({ queryKey: ['Expense'] }); }} />

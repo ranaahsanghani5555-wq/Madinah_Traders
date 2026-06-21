@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Card, Form, Row, Col, Button, Nav } from 'react-bootstrap';
-import { Download } from 'lucide-react';
+import { Download, AlertTriangle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import { LoadingState } from '../../components/States.jsx';
 import { reportsApi } from '../../api/resources.js';
+import { apiError } from '../../api/client.js';
 import { formatMoney } from '../../utils/format.js';
 import { chartColors } from '../../utils/chartTheme.js';
 
@@ -42,7 +44,18 @@ const COLUMNS = {
     { key: 'sku', header: 'SKU' },
     { key: 'currentStock', header: 'Stock' },
     { key: 'stockValue', header: 'Value', render: (r) => formatMoney(r.stockValue) },
-    { key: 'lowStock', header: 'Low?', render: (r) => (r.lowStock ? '⚠️' : '') },
+    {
+      key: 'lowStock',
+      header: 'Low?',
+      render: (r) =>
+        r.lowStock ? (
+          <span className="mt-text-red d-inline-flex align-items-center gap-1">
+            <AlertTriangle size={14} /> Low
+          </span>
+        ) : (
+          '—'
+        ),
+    },
   ],
   receivables: [
     { key: 'name', header: 'Customer' },
@@ -72,6 +85,7 @@ export default function Reports() {
   const [tab, setTab] = useState('sales');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [exporting, setExporting] = useState(false);
   const meta = TABS.find((t) => t.key === tab);
   const chart = chartColors();
 
@@ -80,6 +94,17 @@ export default function Reports() {
     queryKey: ['report', tab, params],
     queryFn: () => reportsApi.get(tab, params),
   });
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await reportsApi.downloadCSV(tab, params);
+    } catch (e) {
+      toast.error(apiError(e));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <>
@@ -112,8 +137,8 @@ export default function Reports() {
             )}
             {meta.csv && (
               <Col xs={12} md={3}>
-                <Button variant="outline-success" className="d-inline-flex align-items-center gap-1" onClick={() => reportsApi.downloadCSV(tab, params)}>
-                  <Download size={15} /> Export CSV
+                <Button variant="outline-success" className="d-inline-flex align-items-center gap-1" onClick={handleExport} disabled={exporting}>
+                  <Download size={15} /> {exporting ? 'Exporting…' : 'Export CSV'}
                 </Button>
               </Col>
             )}
@@ -136,8 +161,8 @@ export default function Reports() {
                   <BarChart data={Object.entries(data.byCategory).map(([category, amount]) => ({ category, amount }))}>
                     <defs>
                       <linearGradient id="barExp" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#0d9b6c" />
-                        <stop offset="100%" stopColor="#047857" />
+                        <stop offset="0%" stopColor={chart.accent} stopOpacity={0.95} />
+                        <stop offset="100%" stopColor={chart.accent} stopOpacity={0.55} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
@@ -145,7 +170,7 @@ export default function Reports() {
                     <YAxis fontSize={12} stroke={chart.axis} tickLine={false} axisLine={false} width={48} />
                     <Tooltip
                       formatter={(v) => formatMoney(v)}
-                      cursor={{ fill: 'rgba(4,120,87,0.06)' }}
+                      cursor={{ fill: 'rgba(var(--mt-accent-rgb), 0.06)' }}
                       contentStyle={chart.tooltip}
                     />
                     <Bar dataKey="amount" fill="url(#barExp)" radius={[6, 6, 0, 0]} maxBarSize={48} />
@@ -178,36 +203,37 @@ function SummaryBar({ data }) {
   if (data.count !== undefined) items.push(['Records', data.count]);
   if (!items.length) return null;
   return (
-    <Row className="g-2 mb-3">
+    <div
+      className="mt-stat-strip mb-3"
+      style={{ gridTemplateColumns: `repeat(${Math.min(items.length, 4)}, 1fr)` }}
+    >
       {items.map(([label, value]) => (
-        <Col xs={6} md={3} key={label}>
-          <Card body className="py-2">
-            <div className="text-muted small text-uppercase">{label}</div>
-            <div className="h5 mb-0">{value}</div>
-          </Card>
-        </Col>
+        <div className="mt-stat" key={label}>
+          <div className="mt-stat-label">{label}</div>
+          <div className="mt-stat-value">{value}</div>
+        </div>
       ))}
-    </Row>
+    </div>
   );
 }
 
 function ProfitView({ data }) {
   if (!data) return null;
   const rows = [
-    ['Revenue', data.revenue, 'success'],
-    ['Cost of Goods Sold (COGS)', -data.cogs, 'secondary'],
-    ['Gross Profit', data.grossProfit, 'primary'],
-    ['Operating Expenses', -data.expenses, 'secondary'],
-    ['Net Profit', data.netProfit, data.netProfit >= 0 ? 'success' : 'danger'],
+    ['Revenue', data.revenue, 'emerald'],
+    ['Cost of Goods Sold (COGS)', -data.cogs, ''],
+    ['Gross Profit', data.grossProfit, ''],
+    ['Operating Expenses', -data.expenses, ''],
+    ['Net Profit', data.netProfit, data.netProfit >= 0 ? 'emerald' : 'red'],
   ];
   return (
     <Card>
       <Card.Body>
         <h6 className="text-muted mb-3">Profit &amp; Loss ({data.salesCount} sales)</h6>
-        {rows.map(([label, value, variant], i) => (
+        {rows.map(([label, value, tone], i) => (
           <div key={label} className={`d-flex justify-content-between py-2 ${i === rows.length - 1 ? 'border-top fw-bold fs-5' : 'border-bottom'}`}>
             <span>{label}</span>
-            <span className={`text-${variant}`}>{formatMoney(value)}</span>
+            <span className={tone ? `mt-text-${tone}` : ''}>{formatMoney(value)}</span>
           </div>
         ))}
       </Card.Body>

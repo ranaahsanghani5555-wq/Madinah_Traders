@@ -7,8 +7,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
+import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
-import { LoadingState } from '../../components/States.jsx';
+import { LoadingState, EmptyState } from '../../components/States.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { stockApi } from '../../api/resources.js';
 import { stockAdjustSchema } from '../../utils/schemas.js';
@@ -34,14 +35,16 @@ function MovementsDrawer({ product, onClose }) {
           <div className="d-flex flex-column gap-2">
             <div className="text-muted small">Current stock: <strong>{data?.product?.currentStock}</strong></div>
             {(data?.movements || []).map((m) => (
-              <div key={m._id} className="border rounded p-2 d-flex justify-content-between">
-                <div>
-                  <StatusBadge value={m.type} />{' '}
-                  <span className={m.direction === 'in' ? 'text-success' : 'text-danger'}>
-                    {m.direction === 'in' ? '+' : '−'}
-                    {m.quantity}
-                  </span>
-                  <div className="small text-muted">{m.note}</div>
+              <div key={m._id} className="mt-recent-row">
+                <div className="flex-grow-1 min-w-0">
+                  <div className="d-flex align-items-center gap-2">
+                    <StatusBadge value={m.type} />
+                    <span className={`fw-semibold ${m.direction === 'in' ? 'mt-text-emerald' : 'mt-text-red'}`}>
+                      {m.direction === 'in' ? '+' : '−'}
+                      {m.quantity}
+                    </span>
+                  </div>
+                  {m.note && <div className="small text-muted mt-1">{m.note}</div>}
                 </div>
                 <div className="text-end small">
                   <div>bal: {m.balanceAfter}</div>
@@ -49,7 +52,7 @@ function MovementsDrawer({ product, onClose }) {
                 </div>
               </div>
             ))}
-            {!data?.movements?.length && <div className="text-muted">No movements yet.</div>}
+            {!data?.movements?.length && <EmptyState message="No movements yet" hint="Stock changes will appear here." />}
           </div>
         )}
       </Offcanvas.Body>
@@ -149,23 +152,31 @@ export default function Stock() {
   return (
     <>
       <PageHeader title="Stock / Inventory" subtitle="Live stock levels (ledger-backed)" />
-      <div className="d-flex flex-wrap gap-3 mb-3 align-items-center">
-        <InputGroup style={{ maxWidth: 320 }}>
-          <InputGroup.Text><Search size={15} /></InputGroup.Text>
-          <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </InputGroup>
-        <Form.Check type="switch" label="Low stock only" checked={low} onChange={(e) => setLow(e.target.checked)} />
-      </div>
-
-      <DataTable
-        loading={isLoading}
-        error={error}
-        rows={rows}
-        meta={data?.meta}
-        onPage={() => {}}
-        sort={sort}
-        onSort={toggleSort}
-        columns={[
+      <TablePanel
+        toolbar={
+          <>
+            <InputGroup style={{ maxWidth: 320 }}>
+              <InputGroup.Text><Search size={15} /></InputGroup.Text>
+              <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </InputGroup>
+            <Form.Check type="switch" label="Low stock only" checked={low} onChange={(e) => setLow(e.target.checked)} />
+            {!isLoading && rows.length > 0 && (
+              <span className="mt-range-chip ms-auto">
+                {rows.length} item{rows.length === 1 ? '' : 's'}
+              </span>
+            )}
+          </>
+        }
+      >
+        <DataTable
+          loading={isLoading}
+          error={error}
+          rows={rows}
+          meta={data?.meta}
+          onPage={() => {}}
+          sort={sort}
+          onSort={toggleSort}
+          columns={[
           { key: 'name', header: 'Product', render: (r) => <strong>{r.name}</strong> },
           { key: 'sku', header: 'SKU' },
           { key: 'category', header: 'Category', sortable: false, render: (r) => r.category?.name || '—' },
@@ -212,8 +223,9 @@ export default function Stock() {
               </div>
             ),
           },
-        ]}
-      />
+          ]}
+        />
+      </TablePanel>
 
       <MovementsDrawer product={drawer} onClose={() => setDrawer(null)} />
       {adjust && <AdjustModal product={adjust} onClose={() => setAdjust(null)} />}

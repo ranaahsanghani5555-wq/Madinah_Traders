@@ -1,6 +1,7 @@
 import { Button, Card, Row, Col } from 'react-bootstrap';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
+import { LogIn, LogOut } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
@@ -43,11 +44,11 @@ export default function Attendance() {
               <div>{today?.checkOut ? formatDateTime(today.checkOut) : '—'}</div>
             </Col>
             <Col md={3} className="d-flex gap-2 justify-content-md-end">
-              <Button variant="success" disabled={inMut.isPending || (today && today.checkIn)} onClick={() => inMut.mutate()}>
-                Check In
+              <Button variant="success" className="d-inline-flex align-items-center gap-1" disabled={inMut.isPending || (today && today.checkIn)} onClick={() => inMut.mutate()}>
+                <LogIn size={16} /> Check In
               </Button>
-              <Button variant="outline-danger" disabled={outMut.isPending || !today?.checkIn || today?.checkOut} onClick={() => outMut.mutate()}>
-                Check Out
+              <Button variant="outline-danger" className="d-inline-flex align-items-center gap-1" disabled={outMut.isPending || !today?.checkIn || today?.checkOut} onClick={() => outMut.mutate()}>
+                <LogOut size={16} /> Check Out
               </Button>
             </Col>
           </Row>

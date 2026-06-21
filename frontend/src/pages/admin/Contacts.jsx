@@ -92,8 +92,19 @@ export default function Contacts() {
         emptyMessage="No contacts yet."
         columns={[
           { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },
-          { key: 'type', header: 'Type', render: (r) => <StatusBadge value={r.type === 'complaint' ? 'rejected' : 'read'} /> },
-          { key: 'typeText', header: 'Kind', render: (r) => r.type },
+          {
+            key: 'type',
+            header: 'Type',
+            render: (r) => (
+              <span
+                className={`mt-pill text-capitalize ${
+                  r.type === 'complaint' ? 'mt-pill-danger' : r.type === 'feedback' ? 'mt-pill-info' : 'mt-pill-secondary'
+                }`}
+              >
+                {r.type}
+              </span>
+            ),
+          },
           { key: 'subject', header: 'Subject' },
           { key: 'message', header: 'Message', render: (r) => <span className="text-muted small">{r.message?.slice(0, 60)}</span> },
           { key: 'createdAt', header: 'When', render: (r) => formatDateTime(r.createdAt) },

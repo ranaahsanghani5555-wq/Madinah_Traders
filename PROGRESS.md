@@ -135,6 +135,32 @@ Living checklist. Update after every phase.
 - [x] Theme-aware charts (Recharts reads CSS vars); icon consistency pass; record-count chips
 - **Verified:** all 27 API GETs 200; RBAC 403s; CRUD cycle; sort param; lint + build clean.
 
+## Phase 10 — UI consistency sweep & polish ✅
+- [x] Audited every page (3 parallel passes) against the Phase-9 design system
+- [x] **Payments/Expenses/Services** wrapped in `TablePanel` (search + status filter +
+      record-count chip) to match every other list; Payments "Type" no longer abuses the
+      status badge (showed "APPROVED"/"PARTIAL") → semantic Received/Paid pills; dropped
+      redundant Direction column
+- [x] **Contacts** Type column fixed — was mislabelling every non-complaint as "READ";
+      now a proper complaint/feedback/inquiry pill
+- [x] **Reports:** removed ⚠️ emoji (Lucide), chart uses theme `chartColors()` tokens (was
+      hardcoded hex), CSV export now async with error toast + disabled state, summary tiles
+      use the connected `mt-stat-strip`, P&L uses `mt-text-*` tones
+- [x] **NotificationBell** dropdown migrated to the `mt-notif-chip`/`mt-tint-*` system so it
+      matches the full Notifications page (tinted type icons)
+- [x] **UserDashboard** rebuilt on `mt-stat-strip` + quick-actions panel (was plain `mt-kpi`)
+- [x] **Products:** ⚠/× glyphs → Lucide `AlertTriangle`/`X`; **Stock** movement drawer rows
+      themed (`mt-recent-row` + `EmptyState`) and toolbar in `TablePanel`
+- [x] **Settings** cards use `mt-card-head`; **AttendanceAdmin**/**user Attendance** Lucide
+      icons; **ProductsView** placeholder uses `--mt-surface-2` (theme-aware) not `bg-light`
+- [x] Fixed the dashboard scroll jitter (`scrollbar-gutter: stable` + tabular-nums stat
+      values) and table cell horizontal padding (content/buttons no longer hug the card edge)
+- **Verified:** lint + build clean; admin 24/24 API GETs 200; RBAC — employee 403 on
+  employees/audit-logs/settings/dashboard/approvals, 200 on allowed reads; no-token 401;
+  CSV export (text/csv + header row); create/delete cycle; dev server clean (no HMR errors).
+  Note: audit's "detail-modal `it.total` undefined" was a **false positive** —
+  `lineItemSchema.total` is a required stored field.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

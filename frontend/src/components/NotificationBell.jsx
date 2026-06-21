@@ -6,11 +6,11 @@ import { notificationsApi } from '../api/resources.js';
 import { formatDateTime } from '../utils/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const ICON = {
-  'approval-request': Inbox,
-  'approval-result': CheckCircle2,
-  'low-stock': AlertTriangle,
-  system: Info,
+const META = {
+  'approval-request': { Icon: Inbox, tint: 'blue' },
+  'approval-result': { Icon: CheckCircle2, tint: 'emerald' },
+  'low-stock': { Icon: AlertTriangle, tint: 'amber' },
+  system: { Icon: Info, tint: 'slate' },
 };
 
 export default function NotificationBell() {
@@ -55,24 +55,27 @@ export default function NotificationBell() {
         </div>
         <Dropdown.Divider className="my-1" />
         {!data?.data?.length && <div className="text-muted small px-3 py-3 text-center">No notifications</div>}
-        {(data?.data || []).map((n) => (
-          <div
-            key={n._id}
-            className={`px-3 py-2 small border-bottom cursor-pointer ${n.isRead ? '' : 'mt-unread'}`}
-            onClick={() => {
-              if (!n.isRead) readMut.mutate(n._id);
-            }}
-          >
-            <div className="d-flex gap-2">
-              <span className="mt-notif-ic">{(() => { const I = ICON[n.type] || Info; return <I size={16} />; })()}</span>
-              <div className="flex-grow-1">
-                <div className="fw-semibold">{n.title}</div>
+        {(data?.data || []).map((n) => {
+          const { Icon, tint } = META[n.type] || META.system;
+          return (
+            <div
+              key={n._id}
+              className={`mt-notif-row mt-notif-row-sm small cursor-pointer ${n.isRead ? '' : 'mt-unread'}`}
+              onClick={() => {
+                if (!n.isRead) readMut.mutate(n._id);
+              }}
+            >
+              <span className={`mt-notif-chip mt-tint-${tint}`}>
+                <Icon size={15} />
+              </span>
+              <div className="flex-grow-1 min-w-0">
+                <div className="fw-semibold text-truncate">{n.title}</div>
                 <div className="text-muted">{n.message}</div>
                 <div className="text-muted" style={{ fontSize: '0.7rem' }}>{formatDateTime(n.createdAt)}</div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <Dropdown.Divider className="my-1" />
         <Dropdown.Item onClick={() => navigate(isAdmin ? '/admin/notifications' : '/app/notifications')}>
           View all

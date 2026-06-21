@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button, Form, Row, Col, Modal, InputGroup, Image } from 'react-bootstrap';
-import { Search, Package } from 'lucide-react';
+import { Search, Package, X, AlertTriangle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -156,10 +156,11 @@ function ProductModal({ show, product, categories, suppliers, onClose, onSaved }
                     <Button
                       size="sm"
                       variant="danger"
-                      className="position-absolute top-0 end-0 py-0 px-1"
+                      className="position-absolute top-0 end-0 py-0 px-1 d-inline-flex align-items-center"
                       onClick={() => setKeep(keep.filter((k) => k !== url))}
+                      aria-label="Remove image"
                     >
-                      ×
+                      <X size={12} />
                     </Button>
                   </div>
                 ))}
@@ -268,8 +269,9 @@ export default function Products() {
             key: 'currentStock',
             header: 'Stock',
             render: (r) => (
-              <span className={r.currentStock <= r.lowStockThreshold ? 'text-danger fw-bold' : ''}>
-                {r.currentStock} {r.currentStock <= r.lowStockThreshold && '⚠'}
+              <span className={`d-inline-flex align-items-center gap-1 ${r.currentStock <= r.lowStockThreshold ? 'mt-text-red fw-bold' : ''}`}>
+                {r.currentStock}
+                {r.currentStock <= r.lowStockThreshold && <AlertTriangle size={13} />}
               </span>
             ),
           },

@@ -412,12 +412,6 @@ body {
 }
 .mt-panel .alert { margin: 1rem; }
 
-.mt-notif-ic {
-  display: inline-flex;
-  color: var(--mt-muted);
-  padding-top: 1px;
-}
-
 /* Notifications feed rows */
 .mt-notif-row {
   display: flex;
@@ -428,6 +422,13 @@ body {
   border-radius: 8px;
 }
 .mt-notif-row:last-child { border-bottom: 0; }
+/* Compact variant for the topbar bell dropdown */
+.mt-notif-row-sm {
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0;
+}
+.mt-notif-row-sm .mt-notif-chip { width: 30px; height: 30px; border-radius: 8px; }
 .mt-notif-chip {
   display: grid;
   place-items: center;

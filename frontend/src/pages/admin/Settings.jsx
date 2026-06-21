@@ -30,7 +30,7 @@ export default function Settings() {
       <PageHeader title="Settings" subtitle="Business configuration" />
       <Form onSubmit={handleSubmit((v) => mut.mutate(v))}>
         <Card className="mb-3">
-          <Card.Header>Business</Card.Header>
+          <div className="mt-card-head"><p className="mt-card-title">Business</p></div>
           <Card.Body>
             <Row className="g-3">
               <Col md={6}><Form.Label className="small fw-semibold">Business Name</Form.Label><Form.Control {...register('businessName')} /></Col>
@@ -43,7 +43,7 @@ export default function Settings() {
         </Card>
 
         <Card className="mb-3">
-          <Card.Header>Operations</Card.Header>
+          <div className="mt-card-head"><p className="mt-card-title">Operations</p></div>
           <Card.Body>
             <Row className="g-3">
               <Col md={4}><Form.Label className="small fw-semibold">Default Tax %</Form.Label><Form.Control type="number" step="0.01" {...register('taxRate')} /></Col>

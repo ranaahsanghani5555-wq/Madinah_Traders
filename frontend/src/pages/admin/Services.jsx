@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
+import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { servicesApi, customersApi, employeesApi } from '../../api/resources.js';
@@ -92,19 +93,29 @@ export default function Services() {
         subtitle="Service jobs & repairs"
         actions={<Button variant="success" onClick={() => setShowForm(true)}>+ New Service</Button>}
       />
-      <InputGroup style={{ maxWidth: 280 }} className="mb-3">
-        <InputGroup.Text><Search size={15} /></InputGroup.Text>
-        <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </InputGroup>
-
-      <DataTable
-        loading={isLoading}
-        error={error}
-        rows={data?.data || []}
-        meta={data?.meta}
-        onPage={() => {}}
-        emptyMessage="No service jobs yet."
-        columns={[
+      <TablePanel
+        toolbar={
+          <>
+            <InputGroup style={{ maxWidth: 280 }}>
+              <InputGroup.Text><Search size={15} /></InputGroup.Text>
+              <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </InputGroup>
+            {!isLoading && data?.meta?.total != null && (
+              <span className="mt-range-chip ms-auto">
+                {data.meta.total} record{data.meta.total === 1 ? '' : 's'}
+              </span>
+            )}
+          </>
+        }
+      >
+        <DataTable
+          loading={isLoading}
+          error={error}
+          rows={data?.data || []}
+          meta={data?.meta}
+          onPage={() => {}}
+          emptyMessage="No service jobs yet."
+          columns={[
           { key: 'serviceNo', header: '#', render: (r) => <strong>{r.serviceNo || '—'}</strong> },
           { key: 'title', header: 'Title' },
           { key: 'customer', header: 'Customer', render: (r) => r.customer?.name || '—' },
@@ -128,8 +139,9 @@ export default function Services() {
             ),
           },
           { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
-        ]}
-      />
+          ]}
+        />
+      </TablePanel>
 
       {showForm && (
         <ServiceForm
