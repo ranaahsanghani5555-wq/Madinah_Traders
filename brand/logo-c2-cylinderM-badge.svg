@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" width="560" height="190">
+  <defs>
+    <linearGradient id="gc2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a9466"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <!-- Badge -->
+  <rect x="30" y="35" width="120" height="120" rx="28" fill="url(#gc2)"/>
+  <!-- "M" built from hydraulic rods + cylinder eyelets -->
+  <g>
+    <path d="M58,128 L58,74 L90,106 L122,74 L122,128"
+          fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- cylinder eyelets at the rod ends -->
+    <circle cx="58" cy="72" r="10" fill="#ffffff"/>
+    <circle cx="122" cy="72" r="10" fill="#ffffff"/>
+    <circle cx="58" cy="72" r="4" fill="#0a9466"/>
+    <circle cx="122" cy="72" r="4" fill="#0a9466"/>
+    <!-- gland bands on the rods (cylinder detail) -->
+    <rect x="64" y="96" width="14" height="7" rx="3" fill="#0a9466" opacity="0.55" transform="rotate(48 71 99)"/>
+    <rect x="102" y="96" width="14" height="7" rx="3" fill="#0a9466" opacity="0.55" transform="rotate(-48 109 99)"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="180" y="92" font-family="Arial, sans-serif" font-weight="900" font-size="40" fill="#16323b" letter-spacing="0.5">Madina Munawara</text>
+  <text x="182" y="126" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#0a9466" letter-spacing="7">TRADERS</text>
+  <line x1="182" y1="140" x2="524" y2="140" stroke="#d7dee2" stroke-width="2"/>
+  <text x="182" y="160" font-family="Arial, sans-serif" font-weight="600" font-size="12.5" fill="#6b7280" letter-spacing="3">HYDRAULICS · MACHINERY · SPARES</text>
+</svg>

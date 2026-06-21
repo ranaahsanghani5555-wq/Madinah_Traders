@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" width="560" height="190">
+  <defs>
+    <linearGradient id="gc1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a9466"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <!-- Badge (from draft 6) -->
+  <rect x="30" y="35" width="120" height="120" rx="28" fill="url(#gc1)"/>
+  <!-- Hydraulic cylinder (from draft 2), in white -->
+  <g transform="translate(90,95)" fill="#ffffff">
+    <circle cx="-46" cy="0" r="11" fill="none" stroke="#ffffff" stroke-width="8"/>
+    <circle cx="-46" cy="0" r="3.5" fill="#0a9466"/>
+    <rect x="-34" y="-23" width="58" height="46" rx="10"/>
+    <rect x="-26" y="-23" width="6" height="46" fill="#0a9466" opacity="0.22"/>
+    <rect x="24" y="-9" width="13" height="18" fill="#e9f5ef"/>
+    <rect x="37" y="-6" width="18" height="12" rx="2"/>
+    <circle cx="64" cy="0" r="10" fill="none" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="64" cy="0" r="3" fill="#0a9466"/>
+  </g>
+  <!-- Wordmark (from draft 6) -->
+  <text x="180" y="92" font-family="Arial, sans-serif" font-weight="900" font-size="40" fill="#16323b" letter-spacing="0.5">Madina Munawara</text>
+  <text x="182" y="126" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#0a9466" letter-spacing="7">TRADERS</text>
+  <line x1="182" y1="140" x2="524" y2="140" stroke="#d7dee2" stroke-width="2"/>
+  <text x="182" y="160" font-family="Arial, sans-serif" font-weight="600" font-size="12.5" fill="#6b7280" letter-spacing="3">HYDRAULICS · MACHINERY · SPARES</text>
+</svg>
