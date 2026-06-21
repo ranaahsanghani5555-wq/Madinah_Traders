@@ -344,6 +344,7 @@ body {
 }
 .mt-cmdk-item.active .mt-cmdk-ic { color: var(--mt-accent); background: var(--mt-surface); }
 .mt-cmdk-label { flex: 1; font-weight: 500; }
+.mt-cmdk-sub { color: var(--mt-faint); font-weight: 400; font-size: 0.82em; }
 .mt-cmdk-section {
   font-size: 0.72rem;
   color: var(--mt-faint);

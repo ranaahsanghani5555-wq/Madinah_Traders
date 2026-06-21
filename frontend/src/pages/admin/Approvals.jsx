@@ -14,10 +14,14 @@ import { formatMoney, formatDateTime } from '../../utils/format.js';
 
 const PAGE_SIZE = 15;
 
+const keyOf = (r) => `${r._model}:${r._id}`;
+
 export default function Approvals() {
+  const qc = useQueryClient();
   const [type, setType] = useState('');
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState(null); // { model, id }
+  const [selected, setSelected] = useState(() => new Set());
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['approvals', type],
@@ -32,6 +36,53 @@ export default function Approvals() {
   const rows = allRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const meta = { page: safePage, pages, total: allRows.length };
 
+  const toggle = (r) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const k = keyOf(r);
+      next.has(k) ? next.delete(k) : next.add(k);
+      return next;
+    });
+  const pageKeys = rows.map(keyOf);
+  const allOnPageSelected = pageKeys.length > 0 && pageKeys.every((k) => selected.has(k));
+  const toggleAll = () =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) pageKeys.forEach((k) => next.delete(k));
+      else pageKeys.forEach((k) => next.add(k));
+      return next;
+    });
+
+  const bulk = useMutation({
+    mutationFn: async ({ action, reason }) => {
+      const picked = allRows.filter((r) => selected.has(keyOf(r)));
+      const results = await Promise.allSettled(
+        picked.map((r) =>
+          action === 'approve' ? approvalsApi.approve(r._model, r._id) : approvalsApi.reject(r._model, r._id, reason)
+        )
+      );
+      const failed = results.filter((x) => x.status === 'rejected').length;
+      return { total: picked.length, failed };
+    },
+    onSuccess: ({ total, failed }) => {
+      if (failed) toast.warn(`${total - failed}/${total} processed · ${failed} failed`);
+      else toast.success(`${total} processed`);
+      setSelected(new Set());
+      qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(apiError(e)),
+  });
+
+  const runBulk = (action) => {
+    if (!selected.size) return;
+    let reason;
+    if (action === 'reject') {
+      reason = window.prompt(`Reject ${selected.size} item(s) — reason?`);
+      if (!reason) return;
+    }
+    bulk.mutate({ action, reason });
+  };
+
   return (
     <>
       <PageHeader
@@ -40,14 +91,28 @@ export default function Approvals() {
         actions={<span className="mt-pill mt-pill-warning" style={{ fontSize: '0.8rem' }}>{data?.meta?.total ?? 0} pending</span>}
       />
 
-      <Form.Select style={{ maxWidth: 220 }} className="mb-3" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
-        <option value="">All types</option>
-        {Object.keys(TXN_REGISTRY).map((m) => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </Form.Select>
+      <div className="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <Form.Select style={{ maxWidth: 220 }} value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
+          <option value="">All types</option>
+          {Object.keys(TXN_REGISTRY).map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </Form.Select>
+        {selected.size > 0 && (
+          <div className="d-flex align-items-center gap-2 ms-auto">
+            <span className="text-muted small">{selected.size} selected</span>
+            <Button size="sm" variant="success" disabled={bulk.isPending} onClick={() => runBulk('approve')}>
+              Approve selected
+            </Button>
+            <Button size="sm" variant="outline-danger" disabled={bulk.isPending} onClick={() => runBulk('reject')}>
+              Reject selected
+            </Button>
+            <Button size="sm" variant="light" onClick={() => setSelected(new Set())}>Clear</Button>
+          </div>
+        )}
+      </div>
 
       <DataTable
         loading={isLoading}
@@ -58,6 +123,19 @@ export default function Approvals() {
         rowKey="_id"
         emptyMessage="Nothing pending — all caught up."
         columns={[
+          {
+            key: '_sel',
+            header: <Form.Check type="checkbox" checked={allOnPageSelected} onChange={toggleAll} aria-label="Select all" />,
+            width: 36,
+            render: (r) => (
+              <Form.Check
+                type="checkbox"
+                checked={selected.has(keyOf(r))}
+                onChange={() => toggle(r)}
+                aria-label="Select row"
+              />
+            ),
+          },
           { key: '_model', header: 'Type', render: (r) => <span className="mt-pill mt-pill-secondary">{r._model}</span> },
           {
             key: 'number',
