@@ -28,6 +28,7 @@ const AttendanceAdmin = lazy(() => import('./pages/admin/AttendanceAdmin.jsx'));
 const Services = lazy(() => import('./pages/admin/Services.jsx'));
 const Contacts = lazy(() => import('./pages/admin/Contacts.jsx'));
 const Reports = lazy(() => import('./pages/admin/Reports.jsx'));
+const Statements = lazy(() => import('./pages/admin/Statements.jsx'));
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 const AuditLogs = lazy(() => import('./pages/admin/AuditLogs.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="services" element={<Services />} />
           <Route path="approvals" element={<Approvals />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="statements" element={<Statements />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="contacts" element={<Contacts />} />
           <Route path="audit-logs" element={<AuditLogs />} />

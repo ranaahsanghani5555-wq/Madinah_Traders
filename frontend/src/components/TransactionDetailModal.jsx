@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Modal, Button, Table, Row, Col, Form, Alert } from 'react-bootstrap';
+import { Printer } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import StatusBadge from './StatusBadge.jsx';
 import { LoadingState } from './States.jsx';
-import { approvalsApi } from '../api/resources.js';
+import PrintableInvoice from './PrintableInvoice.jsx';
+import { approvalsApi, settingsApi } from '../api/resources.js';
 import { apiError } from '../api/client.js';
 import { formatMoney, formatDate } from '../utils/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const PRINTABLE = new Set(['Sale', 'Purchase', 'Order', 'Distribution']);
 
 export default function TransactionDetailModal({ show, modelName, id, api, numberField, partyLabel, onClose }) {
   const { isAdmin } = useAuth();
@@ -19,6 +23,13 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
     queryKey: [modelName, id],
     queryFn: () => api.get(id),
     enabled: show && !!id,
+  });
+
+  const { data: business } = useQuery({
+    queryKey: ['settings', 'public'],
+    queryFn: () => settingsApi.getPublic(),
+    enabled: show,
+    staleTime: 5 * 60_000,
   });
 
   const refreshAll = () => {
@@ -47,6 +58,7 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
   const party = doc?.customer || doc?.supplier;
 
   return (
+    <>
     <Modal show={show} onHide={onClose} centered size="lg">
       <Modal.Header closeButton>
         <Modal.Title className="h5">
@@ -164,6 +176,11 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
         )}
       </Modal.Body>
       <Modal.Footer>
+        {doc && PRINTABLE.has(modelName) && (
+          <Button variant="outline-secondary" className="me-auto d-inline-flex align-items-center gap-1" onClick={() => window.print()}>
+            <Printer size={15} /> Print
+          </Button>
+        )}
         {isAdmin && doc?.status === 'pending' && (
           <>
             {!rejecting ? (
@@ -185,5 +202,9 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
         </Button>
       </Modal.Footer>
     </Modal>
+    {doc && PRINTABLE.has(modelName) && (
+      <PrintableInvoice doc={doc} party={party} business={business} modelName={modelName} numberField={numberField} />
+    )}
+    </>
   );
 }

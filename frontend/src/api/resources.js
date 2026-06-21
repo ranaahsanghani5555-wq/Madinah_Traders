@@ -45,6 +45,7 @@ export const notificationsApi = {
 
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data.data),
+  getPublic: () => api.get('/settings/public').then((r) => r.data.data),
   update: (payload) => api.patch('/settings', payload).then((r) => r.data.data),
 };
 
@@ -54,6 +55,7 @@ export const auditApi = {
 
 export const reportsApi = {
   get: (type, params = {}) => api.get(`/reports/${type}`, { params }).then((r) => r.data.data),
+  statement: (params = {}) => api.get('/reports/statement', { params }).then((r) => r.data.data),
   adminDashboard: () => api.get('/reports/dashboard').then((r) => r.data.data),
   myDashboard: () => api.get('/reports/my-dashboard').then((r) => r.data.data),
   downloadCSV: async (type, params = {}) => {

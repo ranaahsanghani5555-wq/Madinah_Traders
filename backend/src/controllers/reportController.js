@@ -4,6 +4,8 @@ import { Expense } from '../models/Expense.js';
 import { Product } from '../models/Product.js';
 import { Customer } from '../models/Customer.js';
 import { Supplier } from '../models/Supplier.js';
+import { Payment } from '../models/Payment.js';
+import { Distribution } from '../models/Distribution.js';
 import { Attendance } from '../models/Attendance.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ok } from '../utils/apiResponse.js';
@@ -306,3 +308,79 @@ async function attendanceToday(req) {
   const rec = await Attendance.findOne({ employee: req.user.employee, date: d });
   return rec ? { status: rec.status, checkIn: rec.checkIn, checkOut: rec.checkOut } : null;
 }
+
+// ── Party statement (ledger for one customer or supplier) ──────────────
+// Invoices/distributions are debits (they owe / we owe more), payments are
+// credits. Running balance starts at the account's opening balance and, with
+// every settlement recorded as a Payment doc, reconciles to currentBalance.
+export const partyStatement = asyncHandler(async (req, res) => {
+  const { party, model } = req.query;
+  if (!party || !['Customer', 'Supplier'].includes(model)) {
+    return res.status(400).json({ success: false, error: { message: 'party and model (Customer|Supplier) are required' } });
+  }
+
+  const entries = [];
+  let account;
+  if (model === 'Customer') {
+    account = await Customer.findById(party).lean();
+    if (!account) return res.status(404).json({ success: false, error: { message: 'Customer not found' } });
+    const sales = await Sale.find({ ...approved, customer: party }).select('invoiceNo grandTotal date').lean();
+    sales.forEach((s) => entries.push({ date: s.date, type: 'Sale', ref: s.invoiceNo, debit: s.grandTotal, credit: 0 }));
+    const dists = await Distribution.find({ ...approved, customer: party, billed: true }).select('distributionNo grandTotal date').lean();
+    dists.forEach((d) => entries.push({ date: d.date, type: 'Distribution', ref: d.distributionNo, debit: d.grandTotal, credit: 0 }));
+    const pays = await Payment.find({ ...approved, type: 'received', 'party.id': party }).select('paymentNo amount date method').lean();
+    pays.forEach((p) => entries.push({ date: p.date, type: 'Payment', ref: p.paymentNo, debit: 0, credit: p.amount, method: p.method }));
+  } else {
+    account = await Supplier.findById(party).lean();
+    if (!account) return res.status(404).json({ success: false, error: { message: 'Supplier not found' } });
+    const purchases = await Purchase.find({ ...approved, supplier: party }).select('purchaseNo grandTotal date').lean();
+    purchases.forEach((p) => entries.push({ date: p.date, type: 'Purchase', ref: p.purchaseNo, debit: p.grandTotal, credit: 0 }));
+    const pays = await Payment.find({ ...approved, type: 'paid', 'party.id': party }).select('paymentNo amount date method').lean();
+    pays.forEach((p) => entries.push({ date: p.date, type: 'Payment', ref: p.paymentNo, debit: 0, credit: p.amount, method: p.method }));
+  }
+
+  // Running balance across ALL entries (so the window opening is correct).
+  entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+  const openingBalance = account.openingBalance || 0;
+  let bal = openingBalance;
+  const all = entries.map((e) => {
+    bal += e.debit - e.credit;
+    return { ...e, balance: bal };
+  });
+
+  // Optional display window — keep balances, just slice the rows.
+  const fromD = req.query.from ? new Date(req.query.from) : null;
+  const toD = req.query.to ? (() => { const d = new Date(req.query.to); d.setHours(23, 59, 59, 999); return d; })() : null;
+  let opening = openingBalance;
+  let rows = all;
+  if (fromD || toD) {
+    const before = all.filter((e) => fromD && new Date(e.date) < fromD);
+    opening = openingBalance + before.reduce((s, e) => s + e.debit - e.credit, 0);
+    rows = all.filter((e) => (!fromD || new Date(e.date) >= fromD) && (!toD || new Date(e.date) <= toD));
+  }
+
+  const closing = rows.length ? rows[rows.length - 1].balance : opening;
+  const data = {
+    party: { id: account._id, name: account.name, phone: account.phone, model, currentBalance: account.currentBalance },
+    opening,
+    rows,
+    totals: {
+      debit: rows.reduce((s, e) => s + e.debit, 0),
+      credit: rows.reduce((s, e) => s + e.credit, 0),
+      closing,
+    },
+  };
+
+  if (req.query.format === 'csv') {
+    const csvRows = rows.map((r) => ({
+      date: new Date(r.date).toISOString().slice(0, 10),
+      type: r.type,
+      ref: r.ref || '',
+      debit: r.debit || '',
+      credit: r.credit || '',
+      balance: r.balance,
+    }));
+    return sendCSV(res, `statement-${account.name}.csv`, toCSV(csvRows, ['date', 'type', 'ref', 'debit', 'credit', 'balance']));
+  }
+  return ok(res, data);
+});

@@ -8,6 +8,19 @@ export const getSettings = asyncHandler(async (req, res) => {
   return ok(res, settings);
 });
 
+// Business display fields any authenticated user may read (for invoices/print).
+export const getPublicSettings = asyncHandler(async (req, res) => {
+  const s = await Settings.getSingleton();
+  return ok(res, {
+    businessName: s.businessName,
+    address: s.address,
+    phone: s.phone,
+    email: s.email,
+    currency: s.currency,
+    invoicePrefix: s.invoicePrefix,
+  });
+});
+
 export const updateSettings = asyncHandler(async (req, res) => {
   const settings = await Settings.getSingleton();
   const before = settings.toObject();

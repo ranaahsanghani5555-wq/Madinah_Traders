@@ -18,5 +18,6 @@ router.get('/receivables', auth, adminOnly, ctrl.receivablesReport);
 router.get('/payables', auth, adminOnly, ctrl.payablesReport);
 router.get('/expenses', auth, adminOnly, ctrl.expensesReport);
 router.get('/attendance', auth, adminOnly, ctrl.attendanceReport);
+router.get('/statement', auth, adminOnly, ctrl.partyStatement);
 
 export default router;

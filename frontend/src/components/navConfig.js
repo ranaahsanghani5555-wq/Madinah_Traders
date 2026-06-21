@@ -23,6 +23,7 @@ import {
   ScrollText,
   Settings,
   FolderKanban,
+  BookText,
 } from 'lucide-react';
 
 export const adminNav = [
@@ -69,6 +70,7 @@ export const adminNav = [
     items: [
       { to: '/admin/approvals', label: 'Approvals', icon: BadgeCheck },
       { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+      { to: '/admin/statements', label: 'Statements', icon: BookText },
       { to: '/admin/notifications', label: 'Notifications', icon: Bell },
       { to: '/admin/contacts', label: 'Contacts', icon: Mail },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
