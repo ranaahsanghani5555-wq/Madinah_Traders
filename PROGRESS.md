@@ -235,6 +235,31 @@ all theme-token driven so light and dark both get it.
 - **Note:** tagline word "KABUTA" used as written (well-known brand is "Kubota" — one-edit
   swap if intended). **Verified:** lint + build clean; assets copied to dist; dev serves icon.
 
+## Phase 16–19 — Business features ✅
+- [x] **Printable invoices/receipts** — off-screen `PrintableInvoice` (brand lockup, business
+      header, items, totals, paid/due, signature) revealed via `@media print`; Print button on
+      Sale/Purchase/Order/Distribution detail. New `GET /settings/public` for the header.
+- [x] **Party statements** — `GET /reports/statement?party&model[&from&to]` per-party ledger
+      (invoices/distributions debit, payments credit, running balance from opening; CSV export);
+      admin Statements page.
+- [x] **Global search** — command palette now searches records (products, customers, +admin
+      suppliers/invoices), role-aware + debounced, results jump to filtered lists.
+- [x] **Bulk approvals** — row checkboxes + select-all + bulk Approve/Reject (partial-failure aware).
+- [x] **Returns/refunds** — `Return` model + admin transactional endpoint: restock (return-in/out)
+      + reduce party balance; ReturnModal + admin Returns page. Verified: stock +1, balance reduced.
+- [x] **CSV import** — `POST /products|customers/import` (bulk create, skip dupes, error report);
+      reusable `CsvImportModal` + Import buttons on Products & Customers.
+
+## Phase 20 — Hardening: error boundary, a11y, tests, deployment ✅
+- [x] React `ErrorBoundary` (friendly recovery screen instead of a white page) wrapping the app
+- [x] Accessibility pass (icon-button aria-labels incl. notification bell; existing focus rings)
+- [x] **Backend integration tests** (`npm test`, Node built-in runner) — 8 tests: health, auth,
+      bad-creds 401, no-token 401, RBAC 403s, settings, statement, returns admin-only. All pass.
+- [x] **Docker deployment** — backend + frontend Dockerfiles, nginx (SPA + `/api` proxy),
+      `docker-compose.yml` (mongo single-node replica set auto-initialised via healthcheck);
+      README deployment + tests sections.
+- **Verified:** lint (both) + build clean; 8/8 tests pass; end-to-end smoke of every new endpoint.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

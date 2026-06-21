@@ -1,0 +1,52 @@
+# Full stack: MongoDB (single-node replica set — required for transactions),
+# the Express API, and the React app served by nginx.
+#
+#   docker compose up --build
+#   App:  http://localhost:8080      API: proxied at /api
+#
+# For production set strong JWT secrets (see the `environment` block) or point
+# MONGO_URI at MongoDB Atlas instead of the bundled mongo service.
+
+services:
+  mongo:
+    image: mongo:7
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - mongo-data:/data/db
+    # The healthcheck doubles as a one-time replica-set initiator so transactions work.
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
+
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      CLIENT_URL: http://localhost:8080
+      MONGO_URI: mongodb://mongo:27017/madina_traders?replicaSet=rs0
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change_me_access}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change_me_refresh}
+      JWT_ACCESS_EXPIRES: 15m
+      JWT_REFRESH_EXPIRES: 7d
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '8080:80'
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+  uploads:

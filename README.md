@@ -78,9 +78,41 @@ All lists support `?page=&limit=&search=&sort=&status=&from=&to=`. Envelope:
 `{ success, data, meta }` / `{ success, error: { message, code } }`.
 
 ## Scripts
-- Backend: `npm run dev` (real Mongo) · `npm run dev:mem` (in-memory) · `npm start` · `npm run seed` · `npm run lint`
+- Backend: `npm run dev` (real Mongo) · `npm run dev:mem` (in-memory) · `npm start` · `npm run seed` · `npm test` · `npm run lint`
 - Frontend: `npm run dev` · `npm run build` · `npm run lint`
 - Root: `npm run install:all` · `npm run dev:backend` · `npm run dev:frontend` · `npm run seed`
 
+## Tests
+Backend integration tests boot the real app against an in-memory replica set, seed demo
+data, and assert core invariants (auth, RBAC 403s, transactions, statements). Run with:
+
+```bash
+cd backend && npm test
+```
+
+No extra dependencies — uses Node's built-in test runner.
+
+## Deployment (Docker)
+The repo ships a full-stack Compose setup: MongoDB (single-node replica set, required for
+transactions), the Express API, and the React app served by nginx (which proxies `/api`).
+
+```bash
+# Set strong secrets (or export them in your shell / CI)
+export JWT_ACCESS_SECRET=$(openssl rand -hex 32)
+export JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+
+docker compose up --build         # App → http://localhost:8080
+
+# First run only — create demo data + the admin account:
+docker compose exec backend npm run seed
+```
+
+- **Mongo:** the bundled `mongo` service auto-initialises its replica set via the healthcheck.
+  To use **MongoDB Atlas** instead, drop the `mongo` service and point `MONGO_URI` at your
+  Atlas connection string (Atlas is a replica set, so transactions work out of the box).
+- **Secrets:** `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` must be set for production.
+- **Images:** set the `CLOUDINARY_*` env vars to store product images in Cloudinary; otherwise
+  they fall back to the local `/uploads` volume.
+
 ## Build progress
-See [PROGRESS.md](./PROGRESS.md). Built phase by phase (0 → 8), each verified and committed.
+See [PROGRESS.md](./PROGRESS.md). Built phase by phase, each verified and committed.

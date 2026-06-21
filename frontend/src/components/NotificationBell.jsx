@@ -36,10 +36,16 @@ export default function NotificationBell() {
 
   return (
     <Dropdown align="end">
-      <Dropdown.Toggle variant="outline-secondary" size="sm" id="notif-bell" className="position-relative d-flex align-items-center">
+      <Dropdown.Toggle
+        variant="outline-secondary"
+        size="sm"
+        id="notif-bell"
+        className="position-relative d-flex align-items-center"
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+      >
         <Bell size={16} />
         {unread > 0 && (
-          <Badge bg="danger" pill className="position-absolute top-0 start-100 translate-middle" style={{ fontSize: '0.6rem' }}>
+          <Badge bg="danger" pill className="position-absolute top-0 start-100 translate-middle" style={{ fontSize: '0.6rem' }} aria-hidden="true">
             {unread}
           </Badge>
         )}

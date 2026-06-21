@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import UserLayout from './layouts/UserLayout.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { LoadingState } from './components/States.jsx';
 
 // Login stays eager (first paint / unauthenticated entry point).
@@ -39,7 +40,8 @@ const Attendance = lazy(() => import('./pages/user/Attendance.jsx'));
 
 export default function App() {
   return (
-    <Suspense fallback={<LoadingState label="Loading…" />}>
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingState label="Loading…" />}>
       <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -103,6 +105,7 @@ export default function App() {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
