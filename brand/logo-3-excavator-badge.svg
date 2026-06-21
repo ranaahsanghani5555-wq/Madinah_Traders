@@ -1,41 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" width="400" height="360">
   <defs>
     <linearGradient id="g3a" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f5a623"/>
-      <stop offset="1" stop-color="#e2820a"/>
+      <stop offset="0" stop-color="#f7b733"/>
+      <stop offset="1" stop-color="#e07c0a"/>
     </linearGradient>
   </defs>
   <!-- Shield -->
-  <path d="M200,18 L360,60 V210 C360,290 290,330 200,346 C110,330 40,290 40,210 V60 Z"
-        fill="#1c1d21" stroke="#f5a623" stroke-width="7"/>
-  <path d="M200,40 L338,76 V208 C338,276 278,312 200,326 C122,312 62,276 62,208 V76 Z"
-        fill="#23252b" stroke="#f5a623" stroke-width="2" opacity="0.7"/>
+  <path d="M200,16 L362,58 V208 C362,290 292,332 200,348 C108,332 38,290 38,208 V58 Z"
+        fill="#1c1d21" stroke="#f7b733" stroke-width="7"/>
+  <path d="M200,38 L340,74 V206 C340,278 280,314 200,328 C120,314 60,278 60,206 V74 Z"
+        fill="#26282e" stroke="#f7b733" stroke-width="2" opacity="0.6"/>
   <!-- Sunburst -->
-  <g stroke="#f5a623" stroke-width="5" opacity="0.25">
-    <line x1="200" y1="150" x2="200" y2="64"/>
-    <line x1="200" y1="150" x2="120" y2="92"/>
-    <line x1="200" y1="150" x2="280" y2="92"/>
-    <line x1="200" y1="150" x2="92" y2="150"/>
-    <line x1="200" y1="150" x2="308" y2="150"/>
+  <g stroke="#f7b733" stroke-width="6" opacity="0.18" stroke-linecap="round">
+    <line x1="200" y1="150" x2="200" y2="60"/>
+    <line x1="200" y1="150" x2="118" y2="84"/>
+    <line x1="200" y1="150" x2="282" y2="84"/>
+    <line x1="200" y1="150" x2="86" y2="150"/>
+    <line x1="200" y1="150" x2="314" y2="150"/>
+    <line x1="200" y1="150" x2="132" y2="208"/>
+    <line x1="200" y1="150" x2="268" y2="208"/>
   </g>
-  <!-- Excavator (stylized) -->
-  <g transform="translate(98,96)" fill="url(#g3a)" stroke="#1c1d21" stroke-width="3.5">
-    <!-- tracks -->
-    <rect x="6" y="92" width="150" height="26" rx="13"/>
-    <circle cx="26" cy="105" r="7" fill="#1c1d21" stroke="none"/>
-    <circle cx="136" cy="105" r="7" fill="#1c1d21" stroke="none"/>
-    <!-- body/cab -->
-    <rect x="36" y="52" width="74" height="40" rx="6"/>
-    <rect x="46" y="40" width="40" height="20" rx="4"/>
-    <rect x="52" y="44" width="26" height="13" rx="2" fill="#2b2c30" stroke="none"/>
-    <!-- boom + arm -->
-    <path d="M104,66 L150,30 L176,44 L150,72 Z"/>
-    <path d="M168,38 L196,62 L182,80 L156,60 Z"/>
+  <!-- Excavator, cleaner silhouette (facing right) -->
+  <g stroke="#1c1d21" stroke-width="4" stroke-linejoin="round">
+    <!-- crawler track -->
+    <path d="M92,214 q-6,-26 20,-26 h128 q26,0 20,26 q6,22 -20,22 h-128 q-26,0 -20,-22 z" fill="url(#g3a)"/>
+    <circle cx="118" cy="212" r="9" fill="#1c1d21" stroke="none"/>
+    <circle cx="162" cy="212" r="9" fill="#1c1d21" stroke="none"/>
+    <circle cx="206" cy="212" r="9" fill="#1c1d21" stroke="none"/>
+    <circle cx="234" cy="212" r="9" fill="#1c1d21" stroke="none"/>
+    <!-- house / counterweight -->
+    <path d="M120,188 v-30 q0,-12 12,-12 h64 q10,0 10,10 v32 z" fill="url(#g3a)"/>
+    <!-- cab -->
+    <path d="M196,170 v-34 q0,-10 10,-10 h22 q10,0 10,10 v44 z" fill="url(#g3a)"/>
+    <rect x="206" y="134" width="26" height="22" rx="3" fill="#2b2c30" stroke="none"/>
+    <!-- boom -->
+    <path d="M238,150 L292,108 L308,126 L256,176 Z" fill="url(#g3a)"/>
+    <!-- stick -->
+    <path d="M298,116 L320,158 L302,168 L282,128 Z" fill="url(#g3a)"/>
     <!-- bucket -->
-    <path d="M182,72 L206,70 L202,96 L176,92 Z"/>
+    <path d="M306,158 q22,2 24,26 q-2,14 -18,12 l-20,-6 q-8,-3 -6,-12 z" fill="url(#g3a)"/>
   </g>
   <!-- Banner -->
-  <rect x="70" y="250" width="260" height="40" rx="6" fill="#f5a623"/>
-  <text x="200" y="278" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="24" fill="#1c1d21" letter-spacing="1">MADINA MUNAWARA</text>
-  <text x="200" y="316" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="#f5a623" letter-spacing="8">TRADERS ★ MACHINERY</text>
+  <rect x="64" y="248" width="272" height="40" rx="6" fill="#f7b733"/>
+  <path d="M64,288 l-12,14 h24 z M336,288 l12,14 h-24 z" fill="#c96a09"/>
+  <text x="200" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="23" fill="#1c1d21" letter-spacing="0.5">MADINA MUNAWARA</text>
+  <text x="200" y="316" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#f7b733" letter-spacing="6">TRADERS ★ MACHINERY</text>
 </svg>
