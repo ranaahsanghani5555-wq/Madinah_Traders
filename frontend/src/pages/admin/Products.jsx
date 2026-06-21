@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button, Form, Row, Col, Modal, InputGroup, Image } from 'react-bootstrap';
-import { Search, Package, X, AlertTriangle } from 'lucide-react';
+import { Search, Package, X, AlertTriangle, Upload } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,9 +8,10 @@ import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import CsvImportModal from '../../components/CsvImportModal.jsx';
 import { BoolBadge } from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
-import { productsApi, productsUpload, categoriesApi, suppliersApi } from '../../api/resources.js';
+import { productsApi, productsUpload, categoriesApi, suppliersApi, importApi } from '../../api/resources.js';
 import { productSchema } from '../../utils/schemas.js';
 import { apiError } from '../../api/client.js';
 import { formatMoney } from '../../utils/format.js';
@@ -196,6 +197,7 @@ export default function Products() {
   const debounced = useDebounce(search);
   const [modal, setModal] = useState(null);
   const [toDelete, setToDelete] = useState(null);
+  const [importing, setImporting] = useState(false);
 
   const params = { page, limit: 15, search: debounced };
   const { data, isLoading, error } = useQuery({
@@ -226,9 +228,14 @@ export default function Products() {
         title="Products"
         subtitle="Catalog & inventory items"
         actions={
-          <Button variant="success" onClick={() => setModal({})}>
-            + Add Product
-          </Button>
+          <>
+            <Button variant="outline-secondary" className="d-inline-flex align-items-center gap-1" onClick={() => setImporting(true)}>
+              <Upload size={15} /> Import
+            </Button>
+            <Button variant="success" onClick={() => setModal({})}>
+              + Add Product
+            </Button>
+          </>
         }
       />
       <InputGroup style={{ maxWidth: 320 }} className="mb-3">
@@ -314,6 +321,17 @@ export default function Products() {
         onConfirm={() => delMut.mutate(toDelete._id)}
         onCancel={() => setToDelete(null)}
       />
+      {importing && (
+        <CsvImportModal
+          show
+          title="Import Products"
+          fields={['name', 'sku', 'category', 'unit', 'purchasePrice', 'salePrice', 'lowStockThreshold', 'brand', 'barcode']}
+          sample={'name,sku,category,unit,purchasePrice,salePrice,lowStockThreshold\nHydraulic Hose,HH-01,Spares,pcs,800,1200,5'}
+          importFn={importApi.products}
+          queryKey="products"
+          onClose={() => setImporting(false)}
+        />
+      )}
     </>
   );
 }

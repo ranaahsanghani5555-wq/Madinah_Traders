@@ -1,15 +1,22 @@
+import { useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { Upload } from 'lucide-react';
 import CrudPage from '../../components/CrudPage.jsx';
+import CsvImportModal from '../../components/CsvImportModal.jsx';
 import StatusBadge, { BoolBadge } from '../../components/StatusBadge.jsx';
-import { customersApi } from '../../api/resources.js';
-
-const TYPE_TONE = { retail: 'mt-pill-secondary', wholesale: 'mt-pill-info', distributor: 'mt-pill-primary' };
+import { customersApi, importApi } from '../../api/resources.js';
 import { customerSchema } from '../../utils/schemas.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { formatMoney } from '../../utils/format.js';
 
+const TYPE_TONE = { retail: 'mt-pill-secondary', wholesale: 'mt-pill-info', distributor: 'mt-pill-primary' };
+const CUST_FIELDS = ['name', 'shopName', 'phone', 'email', 'city', 'type', 'openingBalance', 'creditLimit'];
+
 export default function Customers() {
   const { isAdmin } = useAuth();
+  const [importing, setImporting] = useState(false);
   return (
+    <>
     <CrudPage
       title="Customers"
       subtitle="Customer records (receivables)"
@@ -19,6 +26,11 @@ export default function Customers() {
       canEdit={isAdmin}
       createLabel={isAdmin ? '+ Add Customer' : '+ Submit Customer'}
       searchPlaceholder="Search customers…"
+      headerActions={isAdmin && (
+        <Button variant="outline-secondary" className="d-inline-flex align-items-center gap-1" onClick={() => setImporting(true)}>
+          <Upload size={15} /> Import
+        </Button>
+      )}
       columns={[
         { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },
         { key: 'shopName', header: 'Shop' },
@@ -68,5 +80,17 @@ export default function Customers() {
         isActive: r.isActive,
       })}
     />
+    {importing && (
+      <CsvImportModal
+        show
+        title="Import Customers"
+        fields={CUST_FIELDS}
+        sample={'name,phone,city,type,openingBalance\nAli Traders,0300-1234567,Lahore,wholesale,0'}
+        importFn={importApi.customers}
+        queryKey="customers"
+        onClose={() => setImporting(false)}
+      />
+    )}
+    </>
   );
 }

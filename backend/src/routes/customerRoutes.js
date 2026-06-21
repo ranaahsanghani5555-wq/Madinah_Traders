@@ -6,6 +6,7 @@ import { adminOnly } from '../middlewares/role.js';
 import { validate } from '../middlewares/validate.js';
 import { customerCreate, customerUpdate } from '../validators/masterValidators.js';
 import { createCustomer } from '../controllers/customerController.js';
+import { importCustomers } from '../controllers/importController.js';
 
 const c = crudFactory({
   Model: Customer,
@@ -16,6 +17,7 @@ const c = crudFactory({
 });
 
 const router = Router();
+router.post('/import', auth, adminOnly, importCustomers);
 router.get('/', auth, c.list);
 router.get('/:id', auth, c.getOne);
 // Any authenticated user may create: admins → approved, employees → pending.

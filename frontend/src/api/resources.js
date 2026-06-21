@@ -54,6 +54,11 @@ export const settingsApi = {
   update: (payload) => api.patch('/settings', payload).then((r) => r.data.data),
 };
 
+export const importApi = {
+  products: (rows) => api.post('/products/import', { rows }).then((r) => r.data.data),
+  customers: (rows) => api.post('/customers/import', { rows }).then((r) => r.data.data),
+};
+
 export const auditApi = {
   list: (params = {}) => api.get('/audit-logs', { params }).then((r) => r.data),
 };

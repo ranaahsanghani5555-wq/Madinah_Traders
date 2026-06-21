@@ -40,6 +40,7 @@ export default function CrudPage({
   extraParams = {},
   filters = null,
   rowActions = null,
+  headerActions = null,
 }) {
   const qc = useQueryClient();
   // List state is seeded from the URL so filtered views are shareable & survive refresh.
@@ -126,11 +127,14 @@ export default function CrudPage({
         title={title}
         subtitle={subtitle}
         actions={
-          allowCreate && (
-            <Button variant="success" onClick={() => setModal({ mode: 'create' })}>
-              {createLabel || `+ Add ${title.replace(/s$/, '')}`}
-            </Button>
-          )
+          <>
+            {headerActions}
+            {allowCreate && (
+              <Button variant="success" onClick={() => setModal({ mode: 'create' })}>
+                {createLabel || `+ Add ${title.replace(/s$/, '')}`}
+              </Button>
+            )}
+          </>
         }
       />
 

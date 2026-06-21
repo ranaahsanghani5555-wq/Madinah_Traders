@@ -5,9 +5,11 @@ import { validate } from '../middlewares/validate.js';
 import { uploadImages } from '../middlewares/upload.js';
 import { productCreate, productUpdate } from '../validators/masterValidators.js';
 import * as ctrl from '../controllers/productController.js';
+import { importProducts } from '../controllers/importController.js';
 
 const router = Router();
 
+router.post('/import', auth, adminOnly, importProducts);
 router.get('/', auth, ctrl.listProducts);
 router.get('/:id', auth, ctrl.getProduct);
 router.post(
