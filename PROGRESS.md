@@ -216,6 +216,14 @@ all theme-token driven so light and dark both get it.
 - **Verified:** lint + build clean; dark-mode overrides in place (backdrop, select chevron,
   shimmer, toasts all token-driven); reduced-motion guard on modal animation.
 
+## Phase 14 — Remove dark mode ✅
+- [x] Dropped the topbar light/dark toggle and `utils/theme.js`; removed the pre-paint
+      theme script from `index.html` (now hardcoded `data-bs-theme="light"`)
+- [x] Stripped the `[data-bs-theme='dark']` palette + all dark overrides (modal backdrop,
+      select chevron, skeleton shimmer) and the unused `.mt-theme-btn` styles
+- [x] App is now light-only; any previously-saved `mt-theme=dark` is ignored
+- **Verified:** lint + build clean; no remaining dark-mode references in src.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

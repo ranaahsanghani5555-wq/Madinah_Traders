@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Navbar, Dropdown, Offcanvas, Button } from 'react-bootstrap';
-import { ChevronDown, ChevronRight, Search, Menu, LogOut, Sun, Moon } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search, Menu, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import NotificationBell from '../components/NotificationBell.jsx';
 import CommandPalette from '../components/CommandPalette.jsx';
-import { getTheme, toggleTheme } from '../utils/theme.js';
 
 const NAV_OPEN_KEY = 'mt-nav-open';
 
@@ -115,7 +114,6 @@ export default function DashboardLayout({ nav, title }) {
   const { pathname } = useLocation();
   const [showMobile, setShowMobile] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [theme, setTheme] = useState(getTheme);
 
   // Global ⌘/Ctrl+K to toggle the command palette.
   useEffect(() => {
@@ -214,15 +212,6 @@ export default function DashboardLayout({ nav, title }) {
             >
               <Search size={16} />
             </Button>
-            <button
-              type="button"
-              className="mt-icon-btn mt-theme-btn"
-              onClick={() => setTheme(toggleTheme())}
-              aria-label="Toggle theme"
-              title={theme === 'dark' ? 'Switch to light' : 'Switch to dark'}
-            >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
             <NotificationBell />
             <Dropdown align="end">
               <Dropdown.Toggle as="button" className="mt-usermenu" id="user-menu">

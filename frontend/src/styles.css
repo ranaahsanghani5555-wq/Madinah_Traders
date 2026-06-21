@@ -51,50 +51,8 @@
   --mt-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
 }
 
-/* ---- Dark palette: override only the source --mt-* vars; every component
-   reads these, and the Bootstrap mappings below apply to both themes. ---- */
-[data-bs-theme='dark'] {
-  --mt-accent: #10b981;
-  --mt-accent-strong: #34d399;
-  --mt-accent-soft: rgba(16, 185, 129, 0.16);
-  --mt-accent-rgb: 16, 185, 129;
-
-  --mt-bg: #0b0f17;
-  --mt-sidebar: #0e1420;
-  --mt-surface: #121a28;
-  --mt-surface-2: #1a2333;
-  --mt-hover: rgba(255, 255, 255, 0.05);
-  --mt-border: #233044;
-  --mt-border-strong: #324158;
-  --mt-input-bg: #0e1420;
-  --mt-topbar-bg: rgba(14, 20, 32, 0.8);
-
-  --mt-text: #e6edf6;
-  --mt-muted: #93a3b8;
-  --mt-faint: #64748b;
-
-  --mt-green: #34d399;
-  --mt-green-soft: rgba(16, 185, 129, 0.16);
-  --mt-amber: #fbbf24;
-  --mt-amber-soft: rgba(245, 158, 11, 0.16);
-  --mt-red: #f87171;
-  --mt-red-soft: rgba(248, 113, 113, 0.16);
-  --mt-slate-soft: rgba(148, 163, 184, 0.14);
-
-  --mt-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --mt-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px -10px rgba(0, 0, 0, 0.55);
-  --mt-shadow-hover: 0 2px 8px -2px rgba(0, 0, 0, 0.5), 0 24px 48px -16px rgba(0, 0, 0, 0.7);
-  --mt-shadow-lg: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
-
-  --mt-accent-grad: linear-gradient(135deg, #10b981 0%, var(--mt-accent) 55%, var(--mt-accent-strong) 100%);
-  --mt-hero-grad: radial-gradient(820px 280px at 6% -60%, rgba(var(--mt-accent-rgb), 0.18), transparent 62%);
-  --mt-ring: 0 0 0 3px rgba(var(--mt-accent-rgb), 0.22);
-  --mt-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
-}
-
-/* ---- Bootstrap variable mapping (applies to both themes) ---- */
-[data-bs-theme='light'],
-[data-bs-theme='dark'] {
+/* ---- Bootstrap variable mapping ---- */
+[data-bs-theme='light'] {
   --bs-body-bg: var(--mt-bg);
   --bs-body-color: var(--mt-text);
   --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -237,16 +195,6 @@ body {
   background: var(--mt-hover);
   color: var(--mt-red);
   border-color: var(--mt-border);
-}
-/* topbar theme toggle: bordered like other topbar controls, neutral hover */
-.mt-theme-btn {
-  border-color: var(--mt-border);
-  color: var(--mt-muted);
-}
-.mt-theme-btn:hover {
-  background: var(--mt-hover);
-  color: var(--mt-text);
-  border-color: var(--mt-border-strong);
 }
 
 /* Collapsible section header (button) */
@@ -1224,7 +1172,6 @@ button:focus-visible,
 
 /* --- Modals: blurred backdrop + spring entrance + accent header rule --- */
 .modal-backdrop.show { opacity: 1; background: rgba(16, 24, 40, 0.42); backdrop-filter: blur(4px); }
-[data-bs-theme='dark'] .modal-backdrop.show { background: rgba(0, 0, 0, 0.6); }
 .modal.show .modal-dialog { animation: mtModalIn 0.26s cubic-bezier(0.2, 0.8, 0.25, 1); }
 @keyframes mtModalIn {
   from { opacity: 0; transform: translateY(16px) scale(0.97); }
@@ -1251,9 +1198,6 @@ button:focus-visible,
   background-position: right 0.7rem center;
   background-size: 14px;
 }
-[data-bs-theme='dark'] .form-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-}
 
 /* --- Switches: accent glow when on --- */
 .form-check-input:checked {
@@ -1274,11 +1218,6 @@ button:focus-visible,
   inset: -10px;
   border-radius: 50%;
   border: 1px dashed rgba(var(--mt-accent-rgb), 0.25);
-}
-
-/* --- Skeleton: theme-aware shimmer (white sheen blows out dark mode) --- */
-[data-bs-theme='dark'] .mt-skeleton::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
 }
 
 /* --- Command palette: deeper float + ring --- */
