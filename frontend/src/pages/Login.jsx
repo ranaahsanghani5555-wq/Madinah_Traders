@@ -43,9 +43,17 @@ export default function Login() {
     <div className="mt-auth-wrap p-3">
       <Card className="mt-auth-card" style={{ width: 410, maxWidth: '100%' }}>
         <Card.Body className="p-4 p-md-5">
-          <div className="mt-auth-logo mb-3">🕌</div>
+          <img
+            src="/brand-icon.svg"
+            width={64}
+            height={64}
+            alt="Madina Munawara Traders"
+            className="d-block mx-auto mb-3"
+            style={{ borderRadius: 18 }}
+          />
           <h4 className="mt-brand text-center mb-1">Madina Munawara Traders</h4>
-          <p className="text-muted text-center small mb-4">Business Management System</p>
+          <p className="text-muted text-center small mb-1">Kabuta · Machinery · Spares</p>
+          <p className="text-muted text-center small mb-4" style={{ fontSize: '0.78rem' }}>Business Management System</p>
 
           {serverError && (
             <Alert variant="danger" className="py-2">

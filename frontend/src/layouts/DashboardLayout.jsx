@@ -137,11 +137,9 @@ export default function DashboardLayout({ nav, title }) {
   const SidebarContent = (
     <div className="d-flex flex-column h-100">
       <div className="mt-sidebar-head d-flex align-items-center gap-2">
-        <div className="mt-auth-logo" style={{ width: 36, height: 36, fontSize: '1rem', margin: 0 }}>
-          🕌
-        </div>
+        <img src="/brand-icon.svg" width={36} height={36} alt="Madina Munawara Traders" style={{ borderRadius: 9, flex: '0 0 auto' }} />
         <div>
-          <div className="mt-brand">Madina Traders</div>
+          <div className="mt-brand">Madina Munawara</div>
           <small className="text-muted" style={{ fontSize: '0.72rem' }}>{title}</small>
         </div>
       </div>

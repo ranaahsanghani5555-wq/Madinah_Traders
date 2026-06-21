@@ -224,6 +224,17 @@ all theme-token driven so light and dark both get it.
 - [x] App is now light-only; any previously-saved `mt-theme=dark` is ignored
 - **Verified:** lint + build clean; no remaining dark-mode references in src.
 
+## Phase 15 — Brand logo ✅
+- [x] Explored 8 logo concepts (`/brand`), shortlisted to 2–7, combined drafts 2 + 6
+- [x] Final mark: **Variant B** — pistons forming an "M" monogram with hydraulic cylinder
+      eyelets, in the brand emerald badge; tagline "KABUTA · MACHINERY · SPARES"
+- [x] Assets in `frontend/public/`: `brand-icon.svg` (badge), `brand-lockup.svg`
+      (horizontal lockup), `favicon.svg`
+- [x] Wired everywhere: login screen mark + tagline, sidebar head (desktop + mobile),
+      SVG favicon, emerald theme-color; replaced the 🕌 placeholder
+- **Note:** tagline word "KABUTA" used as written (well-known brand is "Kubota" — one-edit
+  swap if intended). **Verified:** lint + build clean; assets copied to dist; dev serves icon.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).
