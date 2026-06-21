@@ -40,7 +40,7 @@ export default function Suppliers() {
         { name: 'isActive', label: 'Active', type: 'checkbox', col: 12 },
       ]}
       schema={supplierSchema}
-      defaultValues={{ name: '', type: 'retail', openingBalance: 0, isActive: true }}
+      defaultValues={{ name: '', openingBalance: 0, isActive: true }}
       toFormValues={(r) => ({
         name: r.name,
         contactPerson: r.contactPerson || '',

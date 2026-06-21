@@ -86,19 +86,19 @@ function AdjustModal({ product, onClose }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Direction</Form.Label>
+              <Form.Label className="form-label">Direction</Form.Label>
               <Form.Select {...register('direction')}>
                 <option value="in">Stock In (+)</option>
                 <option value="out">Stock Out (−)</option>
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Quantity</Form.Label>
+              <Form.Label className="form-label">Quantity</Form.Label>
               <Form.Control type="number" step="1" {...register('quantity')} isInvalid={!!errors.quantity} />
               <Form.Control.Feedback type="invalid">{errors.quantity?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Reason</Form.Label>
+              <Form.Label className="form-label">Reason</Form.Label>
               <Form.Control {...register('reason')} isInvalid={!!errors.reason} placeholder="e.g. Damaged, Stock count" />
               <Form.Control.Feedback type="invalid">{errors.reason?.message}</Form.Control.Feedback>
             </Col>

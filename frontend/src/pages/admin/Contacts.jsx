@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import { Button, Form, Modal, Row, Col } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { contactsApi } from '../../api/resources.js';
+import { contactSchema } from '../../utils/schemas.js';
 import { apiError } from '../../api/client.js';
 import { formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 function ContactForm({ onClose, onSaved }) {
-  const { register, handleSubmit } = useForm({ defaultValues: { name: '', type: 'inquiry', message: '' } });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(contactSchema), defaultValues: { name: '', type: 'inquiry', phone: '', email: '', subject: '', message: '' } });
   const mut = useMutation({
     mutationFn: (v) => contactsApi.create(v),
     onSuccess: () => { toast.success('Contact saved'); onSaved(); },
@@ -25,30 +31,33 @@ function ContactForm({ onClose, onSaved }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Name</Form.Label>
-              <Form.Control {...register('name')} />
+              <Form.Label className="form-label">Name</Form.Label>
+              <Form.Control {...register('name')} isInvalid={!!errors.name} />
+              <Form.Control.Feedback type="invalid">{errors.name?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Type</Form.Label>
+              <Form.Label className="form-label">Type</Form.Label>
               <Form.Select {...register('type')}>
                 {['inquiry', 'complaint', 'feedback'].map((t) => <option key={t} value={t}>{t}</option>)}
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Phone</Form.Label>
+              <Form.Label className="form-label">Phone</Form.Label>
               <Form.Control {...register('phone')} />
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Email</Form.Label>
-              <Form.Control type="email" {...register('email')} />
+              <Form.Label className="form-label">Email</Form.Label>
+              <Form.Control type="email" {...register('email')} isInvalid={!!errors.email} />
+              <Form.Control.Feedback type="invalid">{errors.email?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Subject</Form.Label>
+              <Form.Label className="form-label">Subject</Form.Label>
               <Form.Control {...register('subject')} />
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Message</Form.Label>
-              <Form.Control as="textarea" rows={3} {...register('message')} />
+              <Form.Label className="form-label">Message</Form.Label>
+              <Form.Control as="textarea" rows={3} {...register('message')} isInvalid={!!errors.message} />
+              <Form.Control.Feedback type="invalid">{errors.message?.message}</Form.Control.Feedback>
             </Col>
           </Row>
         </Modal.Body>
@@ -65,10 +74,11 @@ export default function Contacts() {
   const { isAdmin } = useAuth();
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['contacts', 'list'],
-    queryFn: () => contactsApi.list({ limit: 100 }),
+    queryKey: ['contacts', 'list', page],
+    queryFn: () => contactsApi.list({ page, limit: 15 }),
   });
   const statusMut = useMutation({
     mutationFn: ({ id, status }) => contactsApi.updateStatus(id, status),
@@ -88,7 +98,7 @@ export default function Contacts() {
         error={error}
         rows={data?.data || []}
         meta={data?.meta}
-        onPage={() => {}}
+        onPage={setPage}
         emptyMessage="No contacts yet."
         columns={[
           { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },

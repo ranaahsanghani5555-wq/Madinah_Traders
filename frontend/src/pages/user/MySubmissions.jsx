@@ -11,8 +11,11 @@ import { formatMoney, formatDateTime } from '../../utils/format.js';
 
 const TYPES = ['Sale', 'Order', 'Distribution', 'Purchase', 'Payment', 'Expense'];
 
+const PAGE_SIZE = 15;
+
 export default function MySubmissions() {
   const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
   const [detail, setDetail] = useState(null);
   const [edit, setEdit] = useState(null); // { model, doc }
 
@@ -26,14 +29,19 @@ export default function MySubmissions() {
   const loading = results.some((r) => r.isLoading);
   const refetchAll = () => results.forEach((r) => r.refetch());
 
-  const rows = TYPES.flatMap((m, idx) =>
+  // Rows come from 6 separate queries merged client-side, so paginate in memory.
+  const allRows = TYPES.flatMap((m, idx) =>
     (results[idx].data?.data || []).map((d) => ({ ...d, _model: m }))
   ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const pages = Math.ceil(allRows.length / PAGE_SIZE) || 1;
+  const safePage = Math.min(page, pages);
+  const rows = allRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const meta = { page: safePage, pages, total: allRows.length };
 
   return (
     <>
       <PageHeader title="My Submissions" subtitle="Everything you've submitted and its approval status" />
-      <Form.Select style={{ maxWidth: 200 }} className="mb-3" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <Form.Select style={{ maxWidth: 200 }} className="mb-3" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
         <option value="">All statuses</option>
         <option value="pending">Pending</option>
         <option value="approved">Approved</option>
@@ -43,8 +51,8 @@ export default function MySubmissions() {
       <DataTable
         loading={loading}
         rows={rows}
-        meta={null}
-        onPage={() => {}}
+        meta={meta}
+        onPage={setPage}
         emptyMessage="You haven't submitted anything yet."
         columns={[
           { key: '_model', header: 'Type', render: (r) => <span className="mt-pill mt-pill-secondary">{r._model}</span> },

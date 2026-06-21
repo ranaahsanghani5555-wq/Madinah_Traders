@@ -73,6 +73,25 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
               </Col>
             </Row>
 
+            {(doc.route || doc.billed !== undefined) && (
+              <Row className="mb-3">
+                {doc.route && (
+                  <Col md={6}>
+                    <div className="small text-muted">Route</div>
+                    <div className="fw-semibold">{doc.route}</div>
+                  </Col>
+                )}
+                {doc.billed !== undefined && (
+                  <Col md={6}>
+                    <div className="small text-muted">Billed</div>
+                    <span className={`mt-pill ${doc.billed ? 'mt-pill-success' : 'mt-pill-secondary'}`}>
+                      {doc.billed ? 'Billed' : 'Free / unbilled'}
+                    </span>
+                  </Col>
+                )}
+              </Row>
+            )}
+
             {doc.rejectionReason && (
               <Alert variant="danger" className="py-2">
                 <strong>Rejected:</strong> {doc.rejectionReason}
@@ -80,7 +99,7 @@ export default function TransactionDetailModal({ show, modelName, id, api, numbe
             )}
 
             {doc.items && (
-              <Table size="sm" bordered className="align-middle">
+              <Table size="sm" className="align-middle mt-detail-table">
                 <thead>
                   <tr>
                     <th>Product</th>

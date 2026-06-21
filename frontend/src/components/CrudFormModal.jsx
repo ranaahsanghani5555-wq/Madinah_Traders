@@ -48,7 +48,7 @@ export default function CrudFormModal({
                   />
                 ) : (
                   <Form.Group>
-                    <Form.Label className="small fw-semibold">
+                    <Form.Label className="form-label">
                       {f.label} {f.required && <span className="text-danger">*</span>}
                     </Form.Label>
                     {f.type === 'select' ? (

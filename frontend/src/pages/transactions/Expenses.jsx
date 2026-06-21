@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Form, InputGroup, Modal, Row, Col } from 'react-bootstrap';
 import { Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -10,12 +11,19 @@ import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { expensesApi, approvalsApi } from '../../api/resources.js';
+import { expenseSchema } from '../../utils/schemas.js';
 import { apiError } from '../../api/client.js';
 import { formatMoney, formatDate } from '../../utils/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 function ExpenseForm({ show, onClose, onSaved }) {
-  const { register, handleSubmit, reset } = useForm({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(expenseSchema),
     defaultValues: { category: '', amount: 0, method: 'cash', description: '', reference: '' },
   });
   const mut = useMutation({
@@ -36,15 +44,17 @@ function ExpenseForm({ show, onClose, onSaved }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Category</Form.Label>
-              <Form.Control {...register('category')} placeholder="Rent, Utilities…" />
+              <Form.Label className="form-label">Category</Form.Label>
+              <Form.Control {...register('category')} placeholder="Rent, Utilities…" isInvalid={!!errors.category} />
+              <Form.Control.Feedback type="invalid">{errors.category?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Amount</Form.Label>
-              <Form.Control type="number" step="0.01" {...register('amount')} />
+              <Form.Label className="form-label">Amount</Form.Label>
+              <Form.Control type="number" step="0.01" {...register('amount')} isInvalid={!!errors.amount} />
+              <Form.Control.Feedback type="invalid">{errors.amount?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Method</Form.Label>
+              <Form.Label className="form-label">Method</Form.Label>
               <Form.Select {...register('method')}>
                 {['cash', 'bank', 'cheque', 'online'].map((m) => (
                   <option key={m} value={m}>
@@ -54,11 +64,11 @@ function ExpenseForm({ show, onClose, onSaved }) {
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Reference</Form.Label>
+              <Form.Label className="form-label">Reference</Form.Label>
               <Form.Control {...register('reference')} />
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Description</Form.Label>
+              <Form.Label className="form-label">Description</Form.Label>
               <Form.Control as="textarea" rows={2} {...register('description')} />
             </Col>
           </Row>

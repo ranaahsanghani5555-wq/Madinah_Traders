@@ -1,4 +1,5 @@
 import { Table, Form, Button } from 'react-bootstrap';
+import { Trash2, Plus } from 'lucide-react';
 import { formatMoney } from '../utils/format.js';
 
 /**
@@ -84,8 +85,8 @@ export default function LineItemsEditor({ value = [], onChange, products = [], p
               </td>
               <td className="text-end">{formatMoney(lineTotal(r))}</td>
               <td className="text-center">
-                <Button size="sm" variant="outline-danger" onClick={() => removeRow(idx)} disabled={rows.length === 1}>
-                  ×
+                <Button size="sm" variant="outline-danger" className="d-inline-flex align-items-center" onClick={() => removeRow(idx)} disabled={rows.length === 1} aria-label="Remove line">
+                  <Trash2 size={14} />
                 </Button>
               </td>
             </tr>
@@ -93,8 +94,8 @@ export default function LineItemsEditor({ value = [], onChange, products = [], p
         </tbody>
       </Table>
       <div className="d-flex justify-content-between">
-        <Button size="sm" variant="outline-success" onClick={addRow}>
-          + Add line
+        <Button size="sm" variant="outline-success" className="d-inline-flex align-items-center gap-1" onClick={addRow}>
+          <Plus size={14} /> Add line
         </Button>
         <div className="fw-semibold">Subtotal: {formatMoney(subtotal)}</div>
       </div>

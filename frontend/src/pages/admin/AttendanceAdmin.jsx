@@ -29,7 +29,7 @@ function MarkModal({ employees, defaultDate, onClose, onSaved }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Employee</Form.Label>
+              <Form.Label className="form-label">Employee</Form.Label>
               <Form.Select {...register('employee')}>
                 <option value="">— select —</option>
                 {employees.map((e) => (
@@ -38,11 +38,11 @@ function MarkModal({ employees, defaultDate, onClose, onSaved }) {
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Date</Form.Label>
+              <Form.Label className="form-label">Date</Form.Label>
               <Form.Control type="date" {...register('date')} />
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Status</Form.Label>
+              <Form.Label className="form-label">Status</Form.Label>
               <Form.Select {...register('status')}>
                 {['present', 'absent', 'leave', 'half-day'].map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -50,7 +50,7 @@ function MarkModal({ employees, defaultDate, onClose, onSaved }) {
               </Form.Select>
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Notes</Form.Label>
+              <Form.Label className="form-label">Notes</Form.Label>
               <Form.Control {...register('notes')} />
             </Col>
           </Row>
@@ -70,9 +70,10 @@ export default function AttendanceAdmin() {
   const [date, setDate] = useState(todayStr);
   const [employee, setEmployee] = useState('');
   const [showMark, setShowMark] = useState(false);
+  const [page, setPage] = useState(1);
 
   const { data: emps } = useQuery({ queryKey: ['employees', 'all'], queryFn: () => employeesApi.list({ limit: 200 }) });
-  const params = { date: date || undefined, employee: employee || undefined };
+  const params = { date: date || undefined, employee: employee || undefined, page, limit: 20 };
   const { data, isLoading, error } = useQuery({
     queryKey: ['attendance', 'admin', params],
     queryFn: () => attendanceApi.list(params),
@@ -91,10 +92,10 @@ export default function AttendanceAdmin() {
       />
       <Row className="g-2 mb-3" style={{ maxWidth: 560 }}>
         <Col xs={6}>
-          <Form.Control type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <Form.Control type="date" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }} />
         </Col>
         <Col xs={6}>
-          <Form.Select value={employee} onChange={(e) => setEmployee(e.target.value)}>
+          <Form.Select value={employee} onChange={(e) => { setEmployee(e.target.value); setPage(1); }}>
             <option value="">All employees</option>
             {(emps?.data || []).map((e) => (
               <option key={e._id} value={e._id}>{e.name}</option>
@@ -108,7 +109,7 @@ export default function AttendanceAdmin() {
         error={error}
         rows={data?.data || []}
         meta={data?.meta}
-        onPage={() => {}}
+        onPage={setPage}
         emptyMessage="No attendance records for this filter."
         columns={[
           { key: 'employee', header: 'Employee', render: (r) => r.employee?.name || '—' },

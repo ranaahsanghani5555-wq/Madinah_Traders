@@ -1,4 +1,5 @@
-import { Button } from 'react-bootstrap';
+import { Button, Spinner } from 'react-bootstrap';
+import { ArrowRightLeft } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import TransactionListPage from '../../components/TransactionListPage.jsx';
@@ -19,8 +20,8 @@ function ConvertButton({ order }) {
   });
   if (order.status !== 'approved' || order.fulfillmentStatus !== 'open') return null;
   return (
-    <Button size="sm" variant="outline-success" disabled={mut.isPending} onClick={() => mut.mutate()}>
-      {mut.isPending ? '…' : '→ Sale'}
+    <Button size="sm" variant="outline-success" className="d-inline-flex align-items-center gap-1" disabled={mut.isPending} onClick={() => mut.mutate()}>
+      {mut.isPending ? <Spinner animation="border" size="sm" /> : <ArrowRightLeft size={14} />} Sale
     </Button>
   );
 }

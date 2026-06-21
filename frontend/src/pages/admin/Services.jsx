@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Form, InputGroup, Modal, Row, Col } from 'react-bootstrap';
 import { Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -10,12 +11,18 @@ import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { servicesApi, customersApi, employeesApi } from '../../api/resources.js';
+import { serviceSchema } from '../../utils/schemas.js';
 import { apiError } from '../../api/client.js';
 import { formatMoney, formatDate } from '../../utils/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 function ServiceForm({ customers, employees, onClose, onSaved }) {
-  const { register, handleSubmit } = useForm({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(serviceSchema),
     defaultValues: { title: '', description: '', charges: 0, customer: '', assignedTo: '' },
   });
   const mut = useMutation({
@@ -30,29 +37,31 @@ function ServiceForm({ customers, employees, onClose, onSaved }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Title</Form.Label>
-              <Form.Control {...register('title')} />
+              <Form.Label className="form-label">Title</Form.Label>
+              <Form.Control {...register('title')} isInvalid={!!errors.title} />
+              <Form.Control.Feedback type="invalid">{errors.title?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Customer</Form.Label>
+              <Form.Label className="form-label">Customer</Form.Label>
               <Form.Select {...register('customer')}>
                 <option value="">— none —</option>
                 {customers.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Assign To</Form.Label>
+              <Form.Label className="form-label">Assign To</Form.Label>
               <Form.Select {...register('assignedTo')}>
                 <option value="">— none —</option>
                 {employees.map((e) => <option key={e._id} value={e._id}>{e.name}</option>)}
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Charges</Form.Label>
-              <Form.Control type="number" step="0.01" {...register('charges')} />
+              <Form.Label className="form-label">Charges</Form.Label>
+              <Form.Control type="number" step="0.01" {...register('charges')} isInvalid={!!errors.charges} />
+              <Form.Control.Feedback type="invalid">{errors.charges?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Description</Form.Label>
+              <Form.Label className="form-label">Description</Form.Label>
               <Form.Control as="textarea" rows={2} {...register('description')} />
             </Col>
           </Row>
@@ -72,10 +81,11 @@ export default function Services() {
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search);
   const [showForm, setShowForm] = useState(false);
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['services', 'list', debounced],
-    queryFn: () => servicesApi.list({ search: debounced, limit: 50 }),
+    queryKey: ['services', 'list', debounced, page],
+    queryFn: () => servicesApi.list({ search: debounced, page, limit: 15 }),
   });
   const { data: custs } = useQuery({ queryKey: ['customers', 'all'], queryFn: () => customersApi.list({ limit: 200 }) });
   const { data: emps } = useQuery({ queryKey: ['employees', 'all'], queryFn: () => employeesApi.list({ limit: 200 }), enabled: isAdmin });
@@ -98,7 +108,7 @@ export default function Services() {
           <>
             <InputGroup style={{ maxWidth: 280 }}>
               <InputGroup.Text><Search size={15} /></InputGroup.Text>
-              <Form.Control placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Form.Control placeholder="Search…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </InputGroup>
             {!isLoading && data?.meta?.total != null && (
               <span className="mt-range-chip ms-auto">
@@ -113,7 +123,7 @@ export default function Services() {
           error={error}
           rows={data?.data || []}
           meta={data?.meta}
-          onPage={() => {}}
+          onPage={setPage}
           emptyMessage="No service jobs yet."
           columns={[
           { key: 'serviceNo', header: '#', render: (r) => <strong>{r.serviceNo || '—'}</strong> },

@@ -6,13 +6,17 @@ import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import TransactionDetailModal from '../../components/TransactionDetailModal.jsx';
+import { LoadingState } from '../../components/States.jsx';
 import { approvalsApi } from '../../api/resources.js';
 import { apiError } from '../../api/client.js';
 import { TXN_REGISTRY } from '../../utils/txnRegistry.js';
 import { formatMoney, formatDateTime } from '../../utils/format.js';
 
+const PAGE_SIZE = 15;
+
 export default function Approvals() {
   const [type, setType] = useState('');
+  const [page, setPage] = useState(1);
   const [detail, setDetail] = useState(null); // { model, id }
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -20,6 +24,13 @@ export default function Approvals() {
     queryFn: () => approvalsApi.queue({ type: type || undefined }),
     refetchInterval: 15000,
   });
+
+  // The queue merges every doc type into one response, so paginate in memory.
+  const allRows = data?.data || [];
+  const pages = Math.ceil(allRows.length / PAGE_SIZE) || 1;
+  const safePage = Math.min(page, pages);
+  const rows = allRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const meta = { page: safePage, pages, total: allRows.length };
 
   return (
     <>
@@ -29,7 +40,7 @@ export default function Approvals() {
         actions={<span className="mt-pill mt-pill-warning" style={{ fontSize: '0.8rem' }}>{data?.meta?.total ?? 0} pending</span>}
       />
 
-      <Form.Select style={{ maxWidth: 220 }} className="mb-3" value={type} onChange={(e) => setType(e.target.value)}>
+      <Form.Select style={{ maxWidth: 220 }} className="mb-3" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
         <option value="">All types</option>
         {Object.keys(TXN_REGISTRY).map((m) => (
           <option key={m} value={m}>
@@ -41,9 +52,9 @@ export default function Approvals() {
       <DataTable
         loading={isLoading}
         error={error}
-        rows={data?.data || []}
-        meta={null}
-        onPage={() => {}}
+        rows={rows}
+        meta={meta}
+        onPage={setPage}
         rowKey="_id"
         emptyMessage="Nothing pending — all caught up."
         columns={[
@@ -103,11 +114,43 @@ export default function Approvals() {
   );
 }
 
-// For non-line-item docs (Payment, Expense, Customer): approve/reject directly.
+// Renders the key fields of a non-line-item doc so the reviewer isn't approving blind.
+function SimpleDetails({ model, doc }) {
+  if (!doc) return null;
+  const rows = [];
+  if (model === 'Customer') {
+    rows.push(['Name', doc.name], ['Phone', doc.phone || '—'], ['Type', doc.type || '—'], ['City', doc.city || '—']);
+  } else if (model === 'Payment') {
+    rows.push(
+      ['Type', doc.type === 'received' ? 'Received' : 'Paid'],
+      ['Amount', formatMoney(doc.amount)],
+      ['Method', doc.method || '—'],
+      ['Reference', doc.reference || '—'],
+    );
+  } else if (model === 'Expense') {
+    rows.push(['Category', doc.category || '—'], ['Amount', formatMoney(doc.amount)], ['Method', doc.method || '—'], ['Description', doc.description || '—']);
+  }
+  return (
+    <div className="mt-2 mb-1">
+      {rows.map(([label, value]) => (
+        <div key={label} className="d-flex justify-content-between py-1 border-bottom">
+          <span className="text-muted small">{label}</span>
+          <span className="fw-semibold small text-end">{value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// For non-line-item docs (Payment, Expense, Customer): show details, approve/reject directly.
 function SimpleApproveModal({ model, id, onClose }) {
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
+  const { data: doc, isLoading } = useQuery({
+    queryKey: [model, id],
+    queryFn: () => TXN_REGISTRY[model].api.get(id),
+  });
   const approve = useMutation({
     mutationFn: () => approvalsApi.approve(model, id),
     onSuccess: () => {
@@ -132,7 +175,7 @@ function SimpleApproveModal({ model, id, onClose }) {
         <Modal.Title className="h5">Review {model}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        Approve or reject this {model.toLowerCase()}?
+        {isLoading ? <LoadingState /> : <SimpleDetails model={model} doc={doc} />}
         {rejecting && (
           <Form.Control className="mt-2" placeholder="Rejection reason" value={reason} onChange={(e) => setReason(e.target.value)} />
         )}

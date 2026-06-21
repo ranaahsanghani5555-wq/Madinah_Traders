@@ -72,3 +72,36 @@ export const stockAdjustSchema = z.object({
   quantity: z.coerce.number().positive('Must be > 0'),
   reason: z.string().min(1, 'Reason is required'),
 });
+
+export const contactSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  type: z.enum(['inquiry', 'complaint', 'feedback']),
+  phone: optStr,
+  email: z.string().email('Invalid email').optional().or(z.literal('')),
+  subject: optStr,
+  message: z.string().min(1, 'Message is required'),
+});
+
+export const serviceSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: optStr,
+  charges: money.default(0),
+  customer: optStr,
+  assignedTo: optStr,
+});
+
+export const paymentSchema = z.object({
+  type: z.enum(['received', 'paid']),
+  partyId: z.string().min(1, 'Select a party'),
+  amount: z.coerce.number().positive('Amount must be > 0'),
+  method: z.enum(['cash', 'bank', 'cheque', 'online']),
+  reference: optStr,
+});
+
+export const expenseSchema = z.object({
+  category: z.string().min(1, 'Category is required'),
+  amount: z.coerce.number().positive('Amount must be > 0'),
+  method: z.enum(['cash', 'bank', 'cheque', 'online']),
+  description: optStr,
+  reference: optStr,
+});

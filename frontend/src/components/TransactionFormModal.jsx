@@ -129,13 +129,13 @@ export default function TransactionFormModal({ show, cfg, editDoc, onClose, onSa
             </Col>
             {cfg.showRoute && (
               <Col md={6}>
-                <Form.Label className="small fw-semibold">Route</Form.Label>
+                <Form.Label className="form-label">Route</Form.Label>
                 <Form.Control value={route} onChange={(e) => setRoute(e.target.value)} />
               </Col>
             )}
           </Row>
 
-          <Form.Label className="small fw-semibold">Items *</Form.Label>
+          <Form.Label className="form-label">Items *</Form.Label>
           <LineItemsEditor value={items} onChange={setItems} products={products?.data || []} priceField={cfg.priceField} />
 
           <Row className="g-3 mt-1">

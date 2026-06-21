@@ -161,6 +161,26 @@ Living checklist. Update after every phase.
   Note: audit's "detail-modal `it.total` undefined" was a **false positive** —
   `lineItemSchema.total` is a required stored field.
 
+## Phase 11 — Functional completeness (audit follow-through) ✅
+- [x] **Pagination** wired everywhere it was stubbed: Contacts/Services/AttendanceAdmin
+      (server-side page/limit), MySubmissions/Approvals (in-memory paging of merged
+      multi-source rows) — no more silently-capped lists
+- [x] **Form validation** added to every hand-rolled form via zod schemas + inline
+      `isInvalid` feedback: Contacts, Services, Payments, Expenses (new schemas in
+      `utils/schemas.js`); numbers coerced
+- [x] **Settings** now sends only editable fields (no more echoing `_id`/timestamps) with
+      numbers coerced
+- [x] **Approvals** — non-line-item docs (Customer/Payment/Expense) now show their key
+      details in the review modal instead of approving blind
+- [x] Remaining glyphs → Lucide: Orders `→ Sale` (ArrowRightLeft), LineItemsEditor `×`/`+`
+      (Trash2/Plus); **Customers** type pill is now semantic (was meaningless gray) and the
+      Approval column key fixed; **Suppliers** stale `type` default removed
+- [x] **TransactionDetailModal** line-item table de-bordered (`mt-detail-table`) and now
+      surfaces Distribution route/billed; label sweep `small fw-semibold` → themed `form-label`
+- **Verified:** lint + build clean; pagination meta correct on contacts/services/attendance;
+  write paths 201 (payment/expense/contact/service create) + settings PATCH 200; created
+  contact appears under paginated list.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

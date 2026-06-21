@@ -833,6 +833,20 @@ button:focus-visible,
   border-bottom: 0;
 }
 
+/* Compact, borderless line-item table used inside detail modals */
+.mt-detail-table thead th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mt-muted);
+  border-bottom: 1px solid var(--mt-border);
+}
+.mt-detail-table td,
+.mt-detail-table th {
+  border-color: var(--mt-border);
+  padding: 0.45rem 0.55rem;
+}
+
 /* ============================================================
    Forms / inputs
    ============================================================ */

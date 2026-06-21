@@ -1,6 +1,8 @@
 import CrudPage from '../../components/CrudPage.jsx';
 import StatusBadge, { BoolBadge } from '../../components/StatusBadge.jsx';
 import { customersApi } from '../../api/resources.js';
+
+const TYPE_TONE = { retail: 'mt-pill-secondary', wholesale: 'mt-pill-info', distributor: 'mt-pill-primary' };
 import { customerSchema } from '../../utils/schemas.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { formatMoney } from '../../utils/format.js';
@@ -21,9 +23,9 @@ export default function Customers() {
         { key: 'name', header: 'Name', render: (r) => <strong>{r.name}</strong> },
         { key: 'shopName', header: 'Shop' },
         { key: 'phone', header: 'Phone' },
-        { key: 'type', header: 'Type', render: (r) => <StatusBadge value={r.type} /> },
+        { key: 'type', header: 'Type', render: (r) => <span className={`mt-pill text-capitalize ${TYPE_TONE[r.type] || 'mt-pill-secondary'}`}>{r.type}</span> },
         { key: 'currentBalance', header: 'Receivable', render: (r) => formatMoney(r.currentBalance) },
-        { key: 'approval', header: 'Approval', render: (r) => <StatusBadge value={r.status} /> },
+        { key: 'status', header: 'Approval', sortable: false, render: (r) => <StatusBadge value={r.status} /> },
         { key: 'isActive', header: 'Status', render: (r) => <BoolBadge value={r.isActive} /> },
       ]}
       fields={[

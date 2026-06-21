@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Form, InputGroup, Modal, Row, Col } from 'react-bootstrap';
 import { Search } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -10,12 +11,20 @@ import TablePanel from '../../components/TablePanel.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { paymentsApi, customersApi, suppliersApi, approvalsApi } from '../../api/resources.js';
+import { paymentSchema } from '../../utils/schemas.js';
 import { apiError } from '../../api/client.js';
 import { formatMoney, formatDate } from '../../utils/format.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 function PaymentForm({ show, onClose, onSaved }) {
-  const { register, handleSubmit, watch, reset } = useForm({
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(paymentSchema),
     defaultValues: { type: 'received', amount: 0, method: 'cash', partyId: '', reference: '' },
   });
   const type = watch('type');
@@ -53,15 +62,15 @@ function PaymentForm({ show, onClose, onSaved }) {
         <Modal.Body>
           <Row className="g-3">
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Type</Form.Label>
+              <Form.Label className="form-label">Type</Form.Label>
               <Form.Select {...register('type')}>
                 <option value="received">Received (from customer)</option>
                 <option value="paid">Paid (to supplier)</option>
               </Form.Select>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold text-capitalize">{partyType}</Form.Label>
-              <Form.Select {...register('partyId')}>
+              <Form.Label className="form-label text-capitalize">{partyType}</Form.Label>
+              <Form.Select {...register('partyId')} isInvalid={!!errors.partyId}>
                 <option value="">— select —</option>
                 {(parties?.data || []).map((p) => (
                   <option key={p._id} value={p._id}>
@@ -69,13 +78,15 @@ function PaymentForm({ show, onClose, onSaved }) {
                   </option>
                 ))}
               </Form.Select>
+              <Form.Control.Feedback type="invalid">{errors.partyId?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Amount</Form.Label>
-              <Form.Control type="number" step="0.01" {...register('amount')} />
+              <Form.Label className="form-label">Amount</Form.Label>
+              <Form.Control type="number" step="0.01" {...register('amount')} isInvalid={!!errors.amount} />
+              <Form.Control.Feedback type="invalid">{errors.amount?.message}</Form.Control.Feedback>
             </Col>
             <Col xs={6}>
-              <Form.Label className="small fw-semibold">Method</Form.Label>
+              <Form.Label className="form-label">Method</Form.Label>
               <Form.Select {...register('method')}>
                 {['cash', 'bank', 'cheque', 'online'].map((m) => (
                   <option key={m} value={m}>
@@ -85,7 +96,7 @@ function PaymentForm({ show, onClose, onSaved }) {
               </Form.Select>
             </Col>
             <Col xs={12}>
-              <Form.Label className="small fw-semibold">Reference</Form.Label>
+              <Form.Label className="form-label">Reference</Form.Label>
               <Form.Control {...register('reference')} placeholder="Cheque no, txn id…" />
             </Col>
           </Row>
