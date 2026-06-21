@@ -201,6 +201,21 @@ all theme-token driven so light and dark both get it.
   (Sticky table headers were intentionally dropped — they'd stick to the window behind the
   translucent topbar since the table container isn't height-constrained.)
 
+## Phase 13 — UI upgrade pass (modals, forms, states, toasts, charts) ✅
+- [x] **Modals:** blurred backdrop, spring entrance animation, accent header rule + tint,
+      16px radius, overflow-clipped
+- [x] **Forms/inputs:** ring-token focus, accent hover border, custom accent select chevron
+      (light+dark), switch glow when on
+- [x] **Empty states:** accent icon with soft halo + dashed ring (was flat gray)
+- [x] **Skeletons:** theme-aware shimmer (white sheen was blowing out in dark mode)
+- [x] **Toasts:** re-themed to the app surface with semantic left border + progress bar
+      (replaced bright bootstrap "colored" theme)
+- [x] **Command palette:** deeper float + blurred backdrop
+- [x] **Charts:** dashboard revenue area gets a 3-stop gradient, soft glow filter, styled
+      active dot, smoother draw animation
+- **Verified:** lint + build clean; dark-mode overrides in place (backdrop, select chevron,
+  shimmer, toasts all token-driven); reduced-motion guard on modal animation.
+
 ## Definition of Done ✅
 - [x] All 8 phases pass acceptance criteria.
 - [x] RBAC enforced server-side on every route (verified user-token 403s throughout).

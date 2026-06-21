@@ -115,15 +115,29 @@ export default function AdminDashboard() {
                   <AreaChart data={trend} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={chart.accent} stopOpacity={0.18} />
-                        <stop offset="95%" stopColor={chart.accent} stopOpacity={0} />
+                        <stop offset="0%" stopColor={chart.accent} stopOpacity={0.28} />
+                        <stop offset="60%" stopColor={chart.accent} stopOpacity={0.08} />
+                        <stop offset="100%" stopColor={chart.accent} stopOpacity={0} />
                       </linearGradient>
+                      <filter id="revGlow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="5" floodColor={chart.accent} floodOpacity="0.35" />
+                      </filter>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                     <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} fontSize={12} stroke={chart.axis} tickLine={false} axisLine={false} />
                     <YAxis fontSize={12} stroke={chart.axis} tickLine={false} axisLine={false} width={48} />
                     <Tooltip formatter={(v) => formatMoney(v)} contentStyle={chart.tooltip} cursor={{ stroke: chart.accent, strokeOpacity: 0.3 }} />
-                    <Area type="monotone" dataKey="total" stroke={chart.accent} strokeWidth={2.5} fill="url(#rev)" />
+                    <Area
+                      type="monotone"
+                      dataKey="total"
+                      stroke={chart.accent}
+                      strokeWidth={2.5}
+                      fill="url(#rev)"
+                      style={{ filter: 'url(#revGlow)' }}
+                      dot={{ r: 0 }}
+                      activeDot={{ r: 5, strokeWidth: 2, stroke: chart.tooltip.background, fill: chart.accent }}
+                      animationDuration={900}
+                    />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (

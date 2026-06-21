@@ -894,6 +894,11 @@ button:focus-visible,
   border-color: var(--mt-border-strong);
   color: var(--mt-text);
   border-radius: var(--mt-radius-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.form-control:hover:not(:focus),
+.form-select:hover:not(:focus) {
+  border-color: var(--mt-accent);
 }
 .form-control::placeholder { color: var(--mt-faint); }
 .form-control:focus,
@@ -901,7 +906,7 @@ button:focus-visible,
   background-color: var(--mt-input-bg);
   border-color: var(--mt-accent);
   color: var(--mt-text);
-  box-shadow: 0 0 0 3px rgba(var(--mt-accent-rgb), 0.12);
+  box-shadow: var(--mt-ring);
 }
 .input-group-text {
   border-radius: var(--mt-radius-sm) 0 0 var(--mt-radius-sm);
@@ -1024,7 +1029,12 @@ button:focus-visible,
    ============================================================ */
 .dropdown-menu { box-shadow: var(--mt-shadow-lg); border-radius: var(--mt-radius); border-color: var(--mt-border); }
 .dropdown-item { font-size: 0.875rem; }
-.modal-content { border-radius: var(--mt-radius); border-color: var(--mt-border); box-shadow: var(--mt-shadow-lg); }
+.modal-content {
+  border-radius: 16px;
+  border-color: var(--mt-border);
+  box-shadow: var(--mt-shadow-lg);
+  overflow: hidden;
+}
 .offcanvas { border-right: 1px solid var(--mt-border); }
 .pagination { --bs-pagination-bg: var(--mt-surface); --bs-pagination-border-color: var(--mt-border); --bs-pagination-color: var(--mt-muted); --bs-pagination-active-bg: var(--mt-accent); --bs-pagination-active-border-color: var(--mt-accent); --bs-pagination-hover-bg: var(--mt-hover); }
 
@@ -1206,6 +1216,105 @@ button:focus-visible,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ============================================================
+   Phase 13 — UI upgrade: modals, forms, states, toasts, charts
+   ============================================================ */
+
+/* --- Modals: blurred backdrop + spring entrance + accent header rule --- */
+.modal-backdrop.show { opacity: 1; background: rgba(16, 24, 40, 0.42); backdrop-filter: blur(4px); }
+[data-bs-theme='dark'] .modal-backdrop.show { background: rgba(0, 0, 0, 0.6); }
+.modal.show .modal-dialog { animation: mtModalIn 0.26s cubic-bezier(0.2, 0.8, 0.25, 1); }
+@keyframes mtModalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.modal-header {
+  border-bottom: 1px solid var(--mt-border);
+  background: linear-gradient(180deg, rgba(var(--mt-accent-rgb), 0.05), transparent);
+  position: relative;
+}
+.modal-header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--mt-accent), transparent 60%);
+  opacity: 0.6;
+}
+.modal-footer { border-top: 1px solid var(--mt-border); }
+
+/* --- Selects: custom accent chevron --- */
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-size: 14px;
+}
+[data-bs-theme='dark'] .form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* --- Switches: accent glow when on --- */
+.form-check-input:checked {
+  box-shadow: 0 0 0 3px rgba(var(--mt-accent-rgb), 0.14);
+}
+.form-switch .form-check-input { cursor: pointer; transition: background-position 0.15s ease, box-shadow 0.15s ease; }
+
+/* --- Empty state: soft halo behind the icon --- */
+.mt-empty-icon {
+  position: relative;
+  background: var(--mt-accent-soft);
+  color: var(--mt-accent);
+  box-shadow: 0 0 0 6px rgba(var(--mt-accent-rgb), 0.05);
+}
+.mt-empty-icon::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--mt-accent-rgb), 0.25);
+}
+
+/* --- Skeleton: theme-aware shimmer (white sheen blows out dark mode) --- */
+[data-bs-theme='dark'] .mt-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+/* --- Command palette: deeper float + ring --- */
+.mt-cmdk {
+  box-shadow: var(--mt-shadow-lg), 0 0 0 1px var(--mt-border);
+  border-radius: 16px;
+}
+.mt-cmdk-backdrop { backdrop-filter: blur(4px); }
+
+/* --- Toasts: themed to the surface instead of bright bootstrap colors --- */
+.Toastify__toast {
+  background: var(--mt-surface) !important;
+  color: var(--mt-text) !important;
+  border: 1px solid var(--mt-border);
+  border-radius: var(--mt-radius) !important;
+  box-shadow: var(--mt-shadow-lg) !important;
+  font-family: var(--bs-body-font-family);
+  font-size: 0.875rem;
+}
+.Toastify__toast--success { border-left: 3px solid var(--mt-green); }
+.Toastify__toast--error { border-left: 3px solid var(--mt-red); }
+.Toastify__toast--warning { border-left: 3px solid var(--mt-amber); }
+.Toastify__toast--info { border-left: 3px solid var(--mt-accent); }
+.Toastify__toast-body { color: var(--mt-text) !important; }
+.Toastify__close-button { color: var(--mt-faint); opacity: 0.8; }
+.Toastify__progress-bar--success { background: var(--mt-green); }
+.Toastify__progress-bar--error { background: var(--mt-red); }
+.Toastify__progress-bar--warning { background: var(--mt-amber); }
+.Toastify__progress-bar--info { background: var(--mt-accent); }
+
+/* --- Charts: let the recharts surface inherit theme cleanly --- */
+.recharts-default-tooltip { border-radius: 10px !important; }
+.recharts-cartesian-axis-tick text { fill: var(--mt-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.show .modal-dialog { animation: none !important; }
 }
 
 /* Scrollbars */
